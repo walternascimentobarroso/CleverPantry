@@ -1,0 +1,14 @@
+{
+	"appName": "MINHA COZINHA",
+	"title": "Lista de compras",
+	"itemsInList": "itens na lista",
+	"bought": "comprados",
+	"emptyList": "A lista está vazia.",
+	"newItem": "Novo item",
+	"itemName": "Nome do item",
+	"quantity": "Quantidade",
+	"add": "Adicionar",
+	"clearBought": "Limpar comprados",
+	"remove": "Remover {name}",
+	"boughtLabel": "Comprado: {name}"
+}

@@ -1,11 +1,13 @@
 import { CheckIcon, ShoppingBasketIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useShoppingList } from "@/hooks/useShoppingList";
+import { useI18n } from "@/i18n/I18nProvider";
 import { AddItemForm } from "./AddItemForm";
 import { ShoppingListItem } from "./ShoppingListItem";
 import { StatCard } from "./StatCard";
 
 export function ShoppingList() {
+	const { t } = useI18n();
 	const { items, add, toggle, remove, clearBought } = useShoppingList();
 	const boughtCount = items.filter((item) => item.bought).length;
 
@@ -15,13 +17,13 @@ export function ShoppingList() {
 				<StatCard
 					icon={ShoppingBasketIcon}
 					value={items.length}
-					label="itens na lista"
+					label={t("itemsInList")}
 				/>
-				<StatCard icon={CheckIcon} value={boughtCount} label="comprados" />
+				<StatCard icon={CheckIcon} value={boughtCount} label={t("bought")} />
 			</div>
 			{items.length === 0 ? (
 				<p className="text-muted-foreground py-6 text-center text-sm">
-					A lista está vazia.
+					{t("emptyList")}
 				</p>
 			) : (
 				<ul className="space-y-2">
@@ -43,7 +45,7 @@ export function ShoppingList() {
 					disabled={boughtCount === 0}
 					onClick={clearBought}
 				>
-					Limpar comprados
+					{t("clearBought")}
 				</Button>
 			</div>
 		</div>

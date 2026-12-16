@@ -2,10 +2,12 @@ import { PlusIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = { onAdd: (name: string, quantity: number) => void };
 
 export function AddItemForm({ onAdd }: Props) {
+	const { t } = useI18n();
 	const [name, setName] = useState("");
 	const [quantity, setQuantity] = useState(1);
 
@@ -21,9 +23,9 @@ export function AddItemForm({ onAdd }: Props) {
 			<Input
 				value={name}
 				onChange={(event) => setName(event.target.value)}
-				placeholder="Novo item"
+				placeholder={t("newItem")}
 				className="h-11 rounded-xl"
-				aria-label="Nome do item"
+				aria-label={t("itemName")}
 			/>
 			<Input
 				type="number"
@@ -31,13 +33,13 @@ export function AddItemForm({ onAdd }: Props) {
 				value={quantity}
 				onChange={(event) => setQuantity(Number(event.target.value))}
 				className="h-11 w-20 rounded-xl"
-				aria-label="Quantidade"
+				aria-label={t("quantity")}
 			/>
 			<Button
 				type="submit"
 				className="col-span-2 h-12 rounded-xl text-base font-semibold"
 			>
-				<PlusIcon /> Adicionar
+				<PlusIcon /> {t("add")}
 			</Button>
 		</form>
 	);

@@ -1,0 +1,14 @@
+{
+	"appName": "MY KITCHEN",
+	"title": "Shopping list",
+	"itemsInList": "items in list",
+	"bought": "bought",
+	"emptyList": "The list is empty.",
+	"newItem": "New item",
+	"itemName": "Item name",
+	"quantity": "Quantity",
+	"add": "Add",
+	"clearBought": "Clear bought",
+	"remove": "Remove {name}",
+	"boughtLabel": "Bought: {name}"
+}

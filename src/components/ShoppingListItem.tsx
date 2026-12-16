@@ -2,6 +2,7 @@ import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Item } from "@/hooks/shoppingList";
+import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
 	item: Item;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function ShoppingListItem({ item, onToggle, onRemove }: Props) {
+	const { t } = useI18n();
 	return (
 		<li
 			className={`flex items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${item.bought ? "border-l-muted opacity-50" : "border-l-primary"}`}
@@ -26,7 +28,7 @@ export function ShoppingListItem({ item, onToggle, onRemove }: Props) {
 				variant="ghost"
 				size="icon-sm"
 				onClick={() => onRemove(item.id)}
-				aria-label={`Remover ${item.name}`}
+				aria-label={t("remove", { name: item.name })}
 			>
 				<XIcon />
 			</Button>
@@ -34,7 +36,7 @@ export function ShoppingListItem({ item, onToggle, onRemove }: Props) {
 				className="size-8 rounded-full"
 				checked={item.bought}
 				onCheckedChange={() => onToggle(item.id)}
-				aria-label={`Comprado: ${item.name}`}
+				aria-label={t("boughtLabel", { name: item.name })}
 			/>
 		</li>
 	);
