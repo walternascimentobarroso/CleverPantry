@@ -22,7 +22,7 @@ export default function App() {
 	const ThemeIcon = THEME_ICONS[theme];
 
 	return (
-		<main className="mx-auto min-h-screen max-w-md space-y-6 p-6">
+		<main className="mx-auto min-h-screen max-w-xl space-y-6 p-6">
 			<header className="space-y-4">
 				<div className="flex justify-end gap-1">
 					{LOCALES.map((option) => (

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import {
 	addItem,
-	clearBought,
 	type Item,
+	type Location,
+	migrateItem,
 	removeItem,
-	toggleItem,
+	storeItem,
 } from "./shoppingList";
 
 const STORAGE_KEY = "shopping-list";
 
 function loadItems(): Item[] {
 	try {
-		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]").map(migrateItem);
 	} catch {
 		return [];
 	}
@@ -28,8 +29,8 @@ export function useShoppingList() {
 		items,
 		add: (name: string, quantity: number) =>
 			setItems((current) => addItem(current, name, quantity)),
-		toggle: (id: string) => setItems((current) => toggleItem(current, id)),
+		store: (id: string, location: Location, expiresAt?: string) =>
+			setItems((current) => storeItem(current, id, location, expiresAt)),
 		remove: (id: string) => setItems((current) => removeItem(current, id)),
-		clearBought: () => setItems(clearBought),
 	};
 }

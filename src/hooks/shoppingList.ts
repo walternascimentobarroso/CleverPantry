@@ -1,22 +1,38 @@
+export const LOCATIONS = ["shopping", "fridge", "pantry", "freezer"] as const;
+export type Location = (typeof LOCATIONS)[number];
+
 export type Item = {
 	id: string;
 	name: string;
 	quantity: number;
-	bought: boolean;
+	location: Location;
+	expiresAt?: string;
 };
+
+export type ExpiryStatus = "expired" | "today" | "soon" | "ok";
+
+const SOON_DAYS = 3;
+const DAY_MS = 86_400_000;
 
 export function addItem(items: Item[], name: string, quantity: number): Item[] {
 	const trimmed = name.trim();
 	if (!trimmed || quantity < 1) return items;
 	return [
 		...items,
-		{ id: crypto.randomUUID(), name: trimmed, quantity, bought: false },
+		{ id: crypto.randomUUID(), name: trimmed, quantity, location: "shopping" },
 	];
 }
 
-export function toggleItem(items: Item[], id: string): Item[] {
+export function storeItem(
+	items: Item[],
+	id: string,
+	location: Location,
+	expiresAt?: string,
+): Item[] {
 	return items.map((item) =>
-		item.id === id ? { ...item, bought: !item.bought } : item,
+		item.id === id
+			? { ...item, location, expiresAt: expiresAt || undefined }
+			: item,
 	);
 }
 
@@ -24,6 +40,32 @@ export function removeItem(items: Item[], id: string): Item[] {
 	return items.filter((item) => item.id !== id);
 }
 
-export function clearBought(items: Item[]): Item[] {
-	return items.filter((item) => !item.bought);
+export function daysLeft(expiresAt: string, today: Date = new Date()): number {
+	const todayUtc = Date.UTC(
+		today.getFullYear(),
+		today.getMonth(),
+		today.getDate(),
+	);
+	return Math.round((Date.parse(expiresAt) - todayUtc) / DAY_MS);
+}
+
+export function expiryStatus(days: number): ExpiryStatus {
+	if (days < 0) return "expired";
+	if (days === 0) return "today";
+	return days <= SOON_DAYS ? "soon" : "ok";
+}
+
+export function isUseFirst(item: Item, today: Date = new Date()): boolean {
+	if (item.location === "shopping" || !item.expiresAt) return false;
+	return expiryStatus(daysLeft(item.expiresAt, today)) !== "ok";
+}
+
+type StoredItem = Partial<Item> & { bought?: boolean };
+
+export function migrateItem(stored: StoredItem): Item {
+	const { bought, ...item } = stored;
+	return {
+		...item,
+		location: item.location ?? (bought ? "pantry" : "shopping"),
+	} as Item;
 }

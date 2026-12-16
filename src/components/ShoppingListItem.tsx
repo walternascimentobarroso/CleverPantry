@@ -3,33 +3,89 @@ import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { Item } from "@/hooks/shoppingList";
+import { Input } from "@/components/ui/input";
+import {
+	daysLeft,
+	type ExpiryStatus,
+	expiryStatus,
+	type Item,
+	LOCATIONS,
+	type Location,
+} from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
+
+const STORE_LOCATIONS = LOCATIONS.filter(
+	(location): location is Exclude<Location, "shopping"> =>
+		location !== "shopping",
+);
+
+const STATUS_STYLES: Record<ExpiryStatus, { border: string; label: string }> = {
+	today: {
+		border: "border-l-destructive",
+		label: "rounded-full bg-destructive/15 px-2 text-destructive",
+	},
+	expired: {
+		border: "border-l-red-600",
+		label: "rounded-full bg-red-600 px-2 text-white",
+	},
+	soon: {
+		border: "border-l-amber-500",
+		label: "rounded-full bg-amber-500/15 px-2 text-amber-500",
+	},
+	ok: {
+		border: "border-l-green-500",
+		label: "rounded-full bg-green-500/15 px-2 text-green-500",
+	},
+};
 
 type Props = {
 	item: Item;
-	onToggle: (id: string) => void;
+	onStore: (id: string, location: Location, expiresAt?: string) => void;
 	onRemove: (id: string) => void;
 };
 
-export function ShoppingListItem({ item, onToggle, onRemove }: Props) {
+export function ShoppingListItem({ item, onStore, onRemove }: Props) {
 	const { t } = useI18n();
 	const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+	const [storing, setStoring] = useState(false);
+	const [location, setLocation] = useState<Location>("fridge");
+	const [expiresAt, setExpiresAt] = useState("");
+	const isShopping = item.location === "shopping";
+	const days = item.expiresAt ? daysLeft(item.expiresAt) : undefined;
+	const status = days === undefined ? undefined : expiryStatus(days);
+	const styles = STATUS_STYLES[status ?? "ok"];
+	const openDialog = () =>
+		isShopping ? setStoring(true) : setConfirmingRemoval(true);
+	const expiryText =
+		status === "today"
+			? t("useToday")
+			: status === "expired"
+				? t("expired")
+				: t("daysLeft", { count: String(days ?? 0) });
+
 	return (
 		<>
 			{/* biome-ignore lint/a11y/useKeyWithClickEvents: o teclado usa o Checkbox; o clique na linha é só conveniência para o rato */}
 			<li
-				onClick={() => onToggle(item.id)}
-				className={`flex cursor-pointer items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${item.bought ? "border-l-muted opacity-50" : "border-l-primary"}`}
+				onClick={openDialog}
+				className={`flex cursor-pointer items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${isShopping ? "border-l-primary" : styles.border}`}
 			>
 				<div className="min-w-0 flex-1">
-					<p
-						className={`truncate font-semibold ${item.bought ? "line-through" : ""}`}
-					>
-						{item.name}
-					</p>
-					<p className="text-muted-foreground text-sm">{item.quantity}×</p>
+					<p className="truncate font-semibold">{item.name}</p>
+					{isShopping ? (
+						<p className="text-muted-foreground text-sm">{item.quantity}×</p>
+					) : (
+						<div className="flex items-center gap-2 text-sm">
+							<span className="text-muted-foreground">{t(item.location)}</span>
+							{status && <span className={styles.label}>{expiryText}</span>}
+						</div>
+					)}
 				</div>
+				{!isShopping && (
+					<span className="text-muted-foreground text-sm">
+						{item.quantity}×
+					</span>
+				)}
 				<Button
 					variant="ghost"
 					size="icon-sm"
@@ -43,12 +99,63 @@ export function ShoppingListItem({ item, onToggle, onRemove }: Props) {
 				</Button>
 				<Checkbox
 					className="size-8 rounded-full"
-					checked={item.bought}
+					checked={false}
 					onClick={(event) => event.stopPropagation()}
-					onCheckedChange={() => onToggle(item.id)}
-					aria-label={t("boughtLabel", { name: item.name })}
+					onCheckedChange={openDialog}
+					aria-label={
+						isShopping
+							? t("storeTitle", { name: item.name })
+							: t("consumedLabel", { name: item.name })
+					}
 				/>
 			</li>
+			{isShopping && (
+				<AlertDialog.Root open={storing} onOpenChange={setStoring}>
+					<AlertDialog.Portal>
+						<AlertDialog.Backdrop className="fixed inset-0 bg-black/50" />
+						<AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[min(90vw,24rem)] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl bg-popover p-6 text-popover-foreground ring-1 ring-foreground/10">
+							<AlertDialog.Title className="font-semibold text-lg">
+								{t("storeTitle", { name: item.name })}
+							</AlertDialog.Title>
+							<select
+								value={location}
+								onChange={(event) =>
+									setLocation(event.target.value as Location)
+								}
+								className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+							>
+								{STORE_LOCATIONS.map((option) => (
+									<option key={option} value={option}>
+										{t(option)}
+									</option>
+								))}
+							</select>
+							<div className="space-y-1 text-sm">
+								<span className="text-muted-foreground">{t("expiryDate")}</span>
+								<Input
+									type="date"
+									aria-label={t("expiryDate")}
+									value={expiresAt}
+									onChange={(event) => setExpiresAt(event.target.value)}
+								/>
+							</div>
+							<div className="flex justify-end gap-2">
+								<AlertDialog.Close render={<Button variant="outline" />}>
+									{t("cancel")}
+								</AlertDialog.Close>
+								<Button
+									onClick={() => {
+										onStore(item.id, location, expiresAt || undefined);
+										setStoring(false);
+									}}
+								>
+									{t("confirmStore")}
+								</Button>
+							</div>
+						</AlertDialog.Popup>
+					</AlertDialog.Portal>
+				</AlertDialog.Root>
+			)}
 			<AlertDialog.Root
 				open={confirmingRemoval}
 				onOpenChange={setConfirmingRemoval}
