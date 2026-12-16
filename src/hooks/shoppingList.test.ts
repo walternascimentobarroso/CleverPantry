@@ -28,7 +28,9 @@ describe("shoppingList", () => {
 			location: "fridge",
 			expiresAt: "2026-12-20",
 		});
-		expect(storeItem(stored, milk.id, "pantry", "")[0].expiresAt).toBeUndefined();
+		expect(
+			storeItem(stored, milk.id, "pantry", "")[0].expiresAt,
+		).toBeUndefined();
 		expect(removeItem(stored, bread.id)).toEqual([stored[0]]);
 	});
 
@@ -44,15 +46,36 @@ describe("shoppingList", () => {
 
 	it("flags items to use first only when stored with a near expiry", () => {
 		const base = { id: "1", name: "x", quantity: 1 } as const;
-		expect(isUseFirst({ ...base, location: "fridge", expiresAt: "2026-12-18" }, today)).toBe(true);
-		expect(isUseFirst({ ...base, location: "fridge", expiresAt: "2026-12-30" }, today)).toBe(false);
+		expect(
+			isUseFirst(
+				{ ...base, location: "fridge", expiresAt: "2026-12-18" },
+				today,
+			),
+		).toBe(true);
+		expect(
+			isUseFirst(
+				{ ...base, location: "fridge", expiresAt: "2026-12-30" },
+				today,
+			),
+		).toBe(false);
 		expect(isUseFirst({ ...base, location: "fridge" }, today)).toBe(false);
-		expect(isUseFirst({ ...base, location: "shopping", expiresAt: "2026-12-16" }, today)).toBe(false);
+		expect(
+			isUseFirst(
+				{ ...base, location: "shopping", expiresAt: "2026-12-16" },
+				today,
+			),
+		).toBe(false);
 	});
 
 	it("migrates legacy items", () => {
 		const legacy = { id: "1", name: "x", quantity: 1 };
-		expect(migrateItem({ ...legacy, bought: true })).toEqual({ ...legacy, location: "pantry" });
-		expect(migrateItem({ ...legacy, bought: false })).toEqual({ ...legacy, location: "shopping" });
+		expect(migrateItem({ ...legacy, bought: true })).toEqual({
+			...legacy,
+			location: "pantry",
+		});
+		expect(migrateItem({ ...legacy, bought: false })).toEqual({
+			...legacy,
+			location: "shopping",
+		});
 	});
 });

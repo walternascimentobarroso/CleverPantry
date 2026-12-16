@@ -12,7 +12,9 @@ const STORAGE_KEY = "shopping-list";
 
 function loadItems(): Item[] {
 	try {
-		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]").map(migrateItem);
+		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]").map(
+			migrateItem,
+		);
 	} catch {
 		return [];
 	}
