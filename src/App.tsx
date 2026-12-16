@@ -1,11 +1,25 @@
-import { ShoppingBasketIcon } from "lucide-react";
+import {
+	MonitorIcon,
+	MoonIcon,
+	ShoppingBasketIcon,
+	SunIcon,
+} from "lucide-react";
 import { ShoppingList } from "@/components/ShoppingList";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LOCALES } from "@/i18n/locale";
+import { useTheme } from "@/theme/ThemeProvider";
+
+const THEME_ICONS = {
+	light: SunIcon,
+	dark: MoonIcon,
+	system: MonitorIcon,
+};
 
 export default function App() {
 	const { t, locale, setLocale } = useI18n();
+	const { theme, cycleTheme } = useTheme();
+	const ThemeIcon = THEME_ICONS[theme];
 
 	return (
 		<main className="mx-auto min-h-screen max-w-md space-y-6 p-6">
@@ -21,6 +35,15 @@ export default function App() {
 							{option.toUpperCase()}
 						</Button>
 					))}
+					<Button
+						size="icon"
+						variant="ghost"
+						aria-label={t("theme", { name: t(theme) })}
+						title={t("theme", { name: t(theme) })}
+						onClick={cycleTheme}
+					>
+						<ThemeIcon />
+					</Button>
 				</div>
 				<p className="flex items-center gap-2 text-sm font-bold tracking-wide text-primary">
 					<ShoppingBasketIcon className="size-5" />

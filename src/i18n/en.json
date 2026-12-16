@@ -10,5 +10,9 @@
 	"add": "Add",
 	"clearBought": "Clear bought",
 	"remove": "Remove {name}",
-	"boughtLabel": "Bought: {name}"
+	"boughtLabel": "Bought: {name}",
+	"theme": "Theme: {name}",
+	"light": "light",
+	"dark": "dark",
+	"system": "system"
 }
