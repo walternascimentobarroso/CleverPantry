@@ -111,6 +111,11 @@ export function ShoppingListItem({
 					{!isPending && (
 						<div className="flex items-center gap-2 text-sm">
 							<span className="text-muted-foreground">{t(item.location)}</span>
+							{item.usedPercent && (
+								<span className="text-muted-foreground">
+									{t("usedPercent", { percent: String(item.usedPercent) })}
+								</span>
+							)}
 							{consumed && item.consumedAt ? (
 								<span className="text-muted-foreground">
 									{t("consumedOn", {

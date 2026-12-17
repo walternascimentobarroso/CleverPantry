@@ -1,7 +1,7 @@
 import { SparklesIcon } from "lucide-react";
 import { useState } from "react";
-import type { Item } from "@/hooks/shoppingList";
 import { matchIngredients, RECIPE_TYPES, RECIPES } from "@/hooks/recipes";
+import type { Item } from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,9 @@ export function Recipes({ itemsOnHand }: { itemsOnHand: Item[] }) {
 							onClick={() => setSelectedType(type)}
 							className={cn(
 								"cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-sm font-medium",
-								type === selectedType ? "bg-primary/15 text-primary" : "bg-card",
+								type === selectedType
+									? "bg-primary/15 text-primary"
+									: "bg-card",
 							)}
 						>
 							{t(typeKey(type))}
@@ -56,7 +58,9 @@ export function Recipes({ itemsOnHand }: { itemsOnHand: Item[] }) {
 				<ul className="space-y-2">
 					{RECIPES.map((recipe) => {
 						const ingredients = matchIngredients(
-							recipe.ingredients.map((id) => t(`ingredient_${id}` as MessageKey)),
+							recipe.ingredients.map((id) =>
+								t(`ingredient_${id}` as MessageKey),
+							),
 							itemsOnHand,
 						);
 						const missing = ingredients.filter(({ have }) => !have).length;
@@ -92,7 +96,10 @@ export function Recipes({ itemsOnHand }: { itemsOnHand: Item[] }) {
 									<div className="space-y-4 px-4 pb-4">
 										<ul className="space-y-2">
 											{ingredients.map(({ name, have }) => (
-												<li key={name} className="flex items-center gap-2 text-sm">
+												<li
+													key={name}
+													className="flex items-center gap-2 text-sm"
+												>
 													<Checkbox checked={have} disabled />
 													{name}
 												</li>

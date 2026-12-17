@@ -136,6 +136,18 @@ describe("shoppingList", () => {
 		expect(updateItem(items, item.id, { ...changes, quantity: 0 })).toBe(items);
 	});
 
+	it("stores and clears the used percentage", () => {
+		const [item] = addItem([], "Leite", 1, "fridge");
+		const changes = { ...item, usedPercent: 50 as const };
+		const used = updateItem([item], item.id, changes);
+		expect(used[0].usedPercent).toBe(50);
+		const cleared = updateItem(used, item.id, {
+			...changes,
+			usedPercent: undefined,
+		});
+		expect(cleared[0].usedPercent).toBeUndefined();
+	});
+
 	it("consumes an item and can revert it keeping location and expiry", () => {
 		const stored = addItem([], "Leite", 1, "fridge", "2026-12-20");
 		const consumed = consumeItem(stored, stored[0].id, today);

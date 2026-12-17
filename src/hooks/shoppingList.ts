@@ -11,6 +11,9 @@ export const STORE_LOCATIONS = LOCATIONS.filter(
 		location !== "shopping" && location !== "bought",
 );
 
+export const USED_LEVELS = [25, 50, 75] as const;
+export type UsedPercent = (typeof USED_LEVELS)[number];
+
 export type Item = {
 	id: string;
 	name: string;
@@ -18,6 +21,7 @@ export type Item = {
 	location: Location;
 	expiresAt?: string;
 	consumedAt?: string;
+	usedPercent?: UsedPercent;
 };
 
 export type ExpiryStatus = "expired" | "today" | "soon" | "ok";
@@ -61,7 +65,7 @@ export function storeItem(
 
 export type ItemChanges = Pick<
 	Item,
-	"name" | "quantity" | "location" | "expiresAt"
+	"name" | "quantity" | "location" | "expiresAt" | "usedPercent"
 >;
 
 export function updateItem(

@@ -1,4 +1,4 @@
-import { isOnHand, type Item } from "./shoppingList";
+import { type Item, isOnHand } from "./shoppingList";
 
 export const RECIPE_TYPES = ["snack", "lunch", "dinner", "special"] as const;
 export type RecipeType = (typeof RECIPE_TYPES)[number];

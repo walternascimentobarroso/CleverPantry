@@ -1,11 +1,14 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
 	type Item,
 	type ItemChanges,
 	STORE_LOCATIONS,
+	USED_LEVELS,
+	type UsedPercent,
 } from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -30,11 +33,20 @@ function EditForm({
 	const [quantity, setQuantity] = useState(item.quantity);
 	const [location, setLocation] = useState(item.location);
 	const [expiresAt, setExpiresAt] = useState(item.expiresAt ?? "");
+	const [usedPercent, setUsedPercent] = useState<UsedPercent | undefined>(
+		item.usedPercent,
+	);
 
 	function handleSubmit(event: FormEvent) {
 		event.preventDefault();
 		if (!name.trim() || quantity < 1) return;
-		onSave({ name, quantity, location, expiresAt: expiresAt || undefined });
+		onSave({
+			name,
+			quantity,
+			location,
+			expiresAt: expiresAt || undefined,
+			usedPercent,
+		});
 		onClose();
 	}
 
@@ -76,6 +88,34 @@ function EditForm({
 					value={expiresAt}
 					onChange={(event) => setExpiresAt(event.target.value)}
 				/>
+			</div>
+			<div className="space-y-2 text-sm">
+				<div className="flex items-center gap-2">
+					<Checkbox
+						aria-label={t("opened")}
+						checked={usedPercent !== undefined}
+						onCheckedChange={(checked) =>
+							setUsedPercent(checked ? USED_LEVELS[0] : undefined)
+						}
+					/>
+					{t("opened")}
+				</div>
+				{usedPercent !== undefined && (
+					<div className="flex gap-2">
+						{USED_LEVELS.map((level) => (
+							<Button
+								key={level}
+								type="button"
+								size="sm"
+								className="flex-1"
+								variant={level === usedPercent ? "default" : "outline"}
+								onClick={() => setUsedPercent(level)}
+							>
+								{level}%
+							</Button>
+						))}
+					</div>
+				)}
 			</div>
 			<Button
 				type="button"

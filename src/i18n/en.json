@@ -46,6 +46,8 @@
 	"boughtLabel": "Bought: {name}",
 	"consumed": "Consumed",
 	"consumedOn": "Consumed on {date}",
+	"opened": "Opened / used",
+	"usedPercent": "{percent}% used",
 	"markConsumed": "Mark as consumed",
 	"buyAgain": "Buy again",
 	"returnToPantry": "Return to pantry",
