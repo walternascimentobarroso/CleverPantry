@@ -1,6 +1,6 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button } from "@/components/ui/button";
-import type { Item } from "@/hooks/shoppingList";
+import { formatPrice, type Item } from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = {
@@ -28,6 +28,9 @@ export function ConsumedItemDialog({
 	const details = [
 		[t("quantity"), `${item.quantity}×`],
 		[t("location"), t(item.location)],
+		item.brand && [t("brand"), item.brand],
+		item.store && [t("purchaseStore"), item.store],
+		item.price !== undefined && [t("price"), formatPrice(item.price, locale)],
 		item.expiresAt && [t("expiryDate"), formatDay(item.expiresAt, locale)],
 		item.consumedAt && [t("consumedAt"), formatDay(item.consumedAt, locale)],
 	].filter((row): row is string[] => Array.isArray(row));

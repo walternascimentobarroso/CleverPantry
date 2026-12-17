@@ -9,6 +9,8 @@ import {
 import { useState } from "react";
 import { ConsumedItemDialog, formatDay } from "@/components/ConsumedItemDialog";
 import { EditItemDialog } from "@/components/EditItemDialog";
+import { EditShoppingItemDialog } from "@/components/EditShoppingItemDialog";
+import { PurchaseDetailsDialog } from "@/components/PurchaseDetailsDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -17,10 +19,13 @@ import {
 	daysLeft,
 	type ExpiryStatus,
 	expiryStatus,
+	formatPrice,
 	type Item,
 	type ItemChanges,
 	isConsumed,
+	itemTotal,
 	type Location,
+	type PurchaseDetails,
 	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -50,7 +55,12 @@ type Props = {
 	onUnbuy: (id: string) => void;
 	onRestock: (id: string) => void;
 	onUpdate: (id: string, changes: ItemChanges) => void;
-	onStore: (id: string, location: Location, expiresAt?: string) => void;
+	onStore: (
+		id: string,
+		location: Location,
+		expiresAt?: string,
+		details?: PurchaseDetails,
+	) => void;
 	onRemove: (id: string) => void;
 	onConsume: (id: string) => void;
 	onUnconsume: (id: string) => void;
@@ -74,16 +84,18 @@ export function ShoppingListItem({
 	const [storing, setStoring] = useState(false);
 	const [location, setLocation] = useState<Location>("fridge");
 	const [expiresAt, setExpiresAt] = useState("");
+	const [detailing, setDetailing] = useState(false);
 	const isShopping = item.location === "shopping";
 	const isBought = item.location === "bought";
 	const isPending = isShopping || isBought;
 	const consumed = isConsumed(item);
+	const total = itemTotal(item);
 	const days = item.expiresAt ? daysLeft(item.expiresAt) : undefined;
 	const status = days === undefined ? undefined : expiryStatus(days);
 	const styles = STATUS_STYLES[status ?? "ok"];
 	const openDialog = () => {
 		if (isShopping) return onBuy(item.id);
-		return isBought ? setStoring(true) : setViewing(true);
+		return isBought ? setDetailing(true) : setViewing(true);
 	};
 	const expiryText =
 		status === "today"
@@ -108,6 +120,11 @@ export function ShoppingListItem({
 					>
 						{item.name}
 					</p>
+					{isPending && total !== undefined && (
+						<p className="text-muted-foreground text-sm">
+							{formatPrice(total, locale)}
+						</p>
+					)}
 					{!isPending && (
 						<div className="flex items-center gap-2 text-sm">
 							<span className="text-muted-foreground">{t(item.location)}</span>
@@ -128,7 +145,7 @@ export function ShoppingListItem({
 						</div>
 					)}
 				</div>
-				{!isPending && (
+				{!isBought && (
 					<Tooltip label={t("tipView")}>
 						<Button
 							variant="ghost"
@@ -217,6 +234,24 @@ export function ShoppingListItem({
 					onRemove={() => setConfirmingRemoval(true)}
 				/>
 			)}
+			{isShopping && (
+				<EditShoppingItemDialog
+					item={item}
+					open={viewing}
+					onOpenChange={setViewing}
+					onSave={(changes) =>
+						onUpdate(item.id, {
+							...changes,
+							location: item.location,
+							expiresAt: item.expiresAt,
+							usedPercent: item.usedPercent,
+							brand: item.brand,
+							store: item.store,
+							price: item.price,
+						})
+					}
+				/>
+			)}
 			{!isPending && !consumed && (
 				<EditItemDialog
 					item={item}
@@ -225,6 +260,21 @@ export function ShoppingListItem({
 					onSave={(changes) => onUpdate(item.id, changes)}
 					onRemove={() => setConfirmingRemoval(true)}
 					onConsume={() => onConsume(item.id)}
+				/>
+			)}
+			{isBought && (
+				<PurchaseDetailsDialog
+					item={item}
+					open={detailing}
+					onOpenChange={setDetailing}
+					onSave={(changes) =>
+						onUpdate(item.id, {
+							...changes,
+							location: item.location,
+							expiresAt: item.expiresAt,
+							usedPercent: item.usedPercent,
+						})
+					}
 				/>
 			)}
 			{isBought && (

@@ -1,5 +1,11 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type FormEvent, useState } from "react";
+import {
+	type PurchaseDraft,
+	PurchaseFields,
+	toDetails,
+	toDraft,
+} from "@/components/PurchaseFields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -33,6 +39,7 @@ function EditForm({
 	const [quantity, setQuantity] = useState(item.quantity);
 	const [location, setLocation] = useState(item.location);
 	const [expiresAt, setExpiresAt] = useState(item.expiresAt ?? "");
+	const [purchase, setPurchase] = useState<PurchaseDraft>(toDraft(item));
 	const [usedPercent, setUsedPercent] = useState<UsedPercent | undefined>(
 		item.usedPercent,
 	);
@@ -46,6 +53,7 @@ function EditForm({
 			location,
 			expiresAt: expiresAt || undefined,
 			usedPercent,
+			...toDetails(purchase),
 		});
 		onClose();
 	}
@@ -89,6 +97,7 @@ function EditForm({
 					onChange={(event) => setExpiresAt(event.target.value)}
 				/>
 			</div>
+			<PurchaseFields value={purchase} onChange={setPurchase} />
 			<div className="space-y-2 text-sm">
 				<div className="flex items-center gap-2">
 					<Checkbox

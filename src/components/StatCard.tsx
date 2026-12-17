@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-type Props = { icon: LucideIcon; value: number; label: string };
+type Props = { icon: LucideIcon; value: number | string; label: string };
 
 export function StatCard({ icon: Icon, value, label }: Props) {
 	return (

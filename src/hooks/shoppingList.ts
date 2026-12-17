@@ -22,7 +22,24 @@ export type Item = {
 	expiresAt?: string;
 	consumedAt?: string;
 	usedPercent?: UsedPercent;
+	brand?: string;
+	store?: string;
+	price?: number;
 };
+
+export type PurchaseDetails = Pick<Item, "brand" | "store" | "price">;
+
+function cleanDetails({
+	brand,
+	store,
+	price,
+}: PurchaseDetails): PurchaseDetails {
+	return {
+		brand: brand?.trim() || undefined,
+		store: store?.trim() || undefined,
+		price: price !== undefined && price >= 0 ? price : undefined,
+	};
+}
 
 export type ExpiryStatus = "expired" | "today" | "soon" | "ok";
 
@@ -55,10 +72,16 @@ export function storeItem(
 	id: string,
 	location: Location,
 	expiresAt?: string,
+	details?: PurchaseDetails,
 ): Item[] {
 	return items.map((item) =>
 		item.id === id
-			? { ...item, location, expiresAt: expiresAt || undefined }
+			? {
+					...item,
+					location,
+					expiresAt: expiresAt || undefined,
+					...(details && cleanDetails(details)),
+				}
 			: item,
 	);
 }
@@ -66,7 +89,8 @@ export function storeItem(
 export type ItemChanges = Pick<
 	Item,
 	"name" | "quantity" | "location" | "expiresAt" | "usedPercent"
->;
+> &
+	PurchaseDetails;
 
 export function updateItem(
 	items: Item[],
@@ -77,7 +101,13 @@ export function updateItem(
 	if (!name || changes.quantity < 1) return items;
 	return items.map((item) =>
 		item.id === id
-			? { ...item, ...changes, name, expiresAt: changes.expiresAt || undefined }
+			? {
+					...item,
+					...changes,
+					...cleanDetails(changes),
+					name,
+					expiresAt: changes.expiresAt || undefined,
+				}
 			: item,
 	);
 }
@@ -111,6 +141,22 @@ export function expiryStatus(days: number): ExpiryStatus {
 	if (days < 0) return "expired";
 	if (days === 0) return "today";
 	return days <= SOON_DAYS ? "soon" : "ok";
+}
+
+export function itemTotal(item: Item): number | undefined {
+	return item.price === undefined ? undefined : item.price * item.quantity;
+}
+
+export function purchaseTotal(items: Item[]): number {
+	return items
+		.filter(
+			(item) => item.location === "shopping" || item.location === "bought",
+		)
+		.reduce((sum, item) => sum + (itemTotal(item) ?? 0), 0);
+}
+
+export function formatPrice(value: number, locale: string): string {
+	return value.toLocaleString(locale, { style: "currency", currency: "EUR" });
 }
 
 export function isConsumed(item: Item): boolean {

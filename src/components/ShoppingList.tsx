@@ -6,13 +6,16 @@ import {
 	RefrigeratorIcon,
 	ShoppingBasketIcon,
 	ShoppingCartIcon,
+	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
 import {
+	formatPrice,
 	isConsumed,
 	isOnHand,
 	isUseFirst,
 	type Location,
+	purchaseTotal,
 	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
 import { useShoppingList } from "@/hooks/useShoppingList";
@@ -27,7 +30,7 @@ import { StatCard } from "./StatCard";
 const SHOPPING_TABS = ["shopping", "bought"] as const;
 
 export function ShoppingList() {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const {
 		items,
 		add,
@@ -107,6 +110,13 @@ export function ShoppingList() {
 									value={countAt("bought")}
 									label={t("itemsBought")}
 								/>
+								<div className="col-span-2">
+									<StatCard
+										icon={WalletIcon}
+										value={formatPrice(purchaseTotal(items), locale)}
+										label={t("purchaseTotal")}
+									/>
+								</div>
 							</div>
 							{totalToShop > 0 && (
 								<div

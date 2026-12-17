@@ -4,10 +4,12 @@ import {
 	consumeItem,
 	daysLeft,
 	expiryStatus,
+	type Item,
 	isConsumed,
 	isOnHand,
 	isUseFirst,
 	migrateItem,
+	purchaseTotal,
 	removeItem,
 	restockItem,
 	storeItem,
@@ -171,5 +173,42 @@ describe("shoppingList", () => {
 			name: "Leite",
 			location: "shopping",
 		});
+	});
+
+	it("stores purchase details, trimmed, and keeps them when location changes", () => {
+		const [item] = addItem([], "Café", 1, "bought");
+		const stored = storeItem([item], item.id, "pantry", undefined, {
+			brand: " Delta ",
+			store: "Mercadona",
+			price: 4.5,
+		});
+		expect(stored[0]).toMatchObject({
+			brand: "Delta",
+			store: "Mercadona",
+			price: 4.5,
+		});
+		expect(storeItem(stored, item.id, "fridge")[0].brand).toBe("Delta");
+	});
+
+	it("drops blank details and negative prices on update", () => {
+		const [item] = addItem([], "Café", 1, "pantry");
+		const [updated] = updateItem([item], item.id, {
+			name: "Café",
+			quantity: 1,
+			location: "pantry",
+			brand: "  ",
+			price: -1,
+		});
+		expect(updated.brand).toBeUndefined();
+		expect(updated.price).toBeUndefined();
+	});
+
+	it("sums price x quantity of the shopping list only", () => {
+		const items = [
+			{ id: "1", name: "Café", quantity: 2, location: "bought", price: 4.5 },
+			{ id: "2", name: "Pão", quantity: 1, location: "shopping" },
+			{ id: "3", name: "Leite", quantity: 3, location: "fridge", price: 1 },
+		] as Item[];
+		expect(purchaseTotal(items)).toBe(9);
 	});
 });

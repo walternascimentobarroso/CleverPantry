@@ -6,6 +6,7 @@ import {
 	type ItemChanges,
 	type Location,
 	migrateItem,
+	type PurchaseDetails,
 	removeItem,
 	restockItem,
 	storeItem,
@@ -43,8 +44,15 @@ export function useShoppingList() {
 			setItems((current) =>
 				addItem(current, name, quantity, location, expiresAt),
 			),
-		store: (id: string, location: Location, expiresAt?: string) =>
-			setItems((current) => storeItem(current, id, location, expiresAt)),
+		store: (
+			id: string,
+			location: Location,
+			expiresAt?: string,
+			details?: PurchaseDetails,
+		) =>
+			setItems((current) =>
+				storeItem(current, id, location, expiresAt, details),
+			),
 		markBought: (id: string) =>
 			setItems((current) => storeItem(current, id, "bought")),
 		unmarkBought: (id: string) =>
