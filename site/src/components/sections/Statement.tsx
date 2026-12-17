@@ -43,7 +43,7 @@ export function Statement() {
 		<section className="page-container py-12">
 			<Reveal
 				y={40}
-				className="grid gap-10 rounded-[2.5rem] bg-primary p-10 text-primary-foreground lg:grid-cols-2 lg:p-16"
+				className="grid gap-10 rounded-[2.5rem] bg-ink p-10 text-ink-foreground lg:grid-cols-2 lg:p-16"
 			>
 				<div>
 					<p className="text-xs font-medium uppercase tracking-widest text-lime">

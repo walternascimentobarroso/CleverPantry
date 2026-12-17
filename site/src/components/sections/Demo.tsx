@@ -126,7 +126,7 @@ export function nextSampleItem(count: number): Item {
 const badgeTone = (daysLeft: number) => {
 	if (daysLeft <= 0) return "bg-red-400/20 text-red-200";
 	if (daysLeft <= 2) return "bg-amber-400/20 text-amber-200";
-	return "bg-white/10 text-primary-foreground/70";
+	return "bg-white/10 text-ink-foreground/70";
 };
 
 export function Demo() {
@@ -155,10 +155,10 @@ export function Demo() {
 
 	return (
 		<div className="relative mx-auto w-full max-w-md lg:-rotate-2">
-			<div className="space-y-4 rounded-3xl bg-primary p-5 text-primary-foreground shadow-2xl">
+			<div className="space-y-4 rounded-3xl bg-ink p-5 text-ink-foreground shadow-2xl">
 				<div className="flex items-center justify-between">
 					<h3 className="text-lg font-semibold">{text.title}</h3>
-					<span className="rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold tracking-wider text-primary">
+					<span className="rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold tracking-wider text-ink">
 						{text.live}
 					</span>
 				</div>
@@ -167,15 +167,13 @@ export function Demo() {
 						<p className="text-2xl font-bold">
 							<CountUp value={allItems.length} />
 						</p>
-						<p className="text-xs text-primary-foreground/70">{text.inHome}</p>
+						<p className="text-xs text-ink-foreground/70">{text.inHome}</p>
 					</div>
 					<div className="rounded-2xl bg-white/10 p-3">
 						<p className="text-2xl font-bold text-lime">
 							<CountUp value={useFirstCount} />
 						</p>
-						<p className="text-xs text-primary-foreground/70">
-							{text.useFirst}
-						</p>
+						<p className="text-xs text-ink-foreground/70">{text.useFirst}</p>
 					</div>
 				</div>
 				<div className="flex gap-2">
@@ -188,8 +186,8 @@ export function Demo() {
 							className={cn(
 								"relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
 								key === place
-									? "text-primary"
-									: "bg-white/10 text-primary-foreground/80 hover:bg-white/20",
+									? "text-ink"
+									: "bg-white/10 text-ink-foreground/80 hover:bg-white/20",
 							)}
 						>
 							{key === place && (
@@ -222,7 +220,7 @@ export function Demo() {
 										<p className="truncate font-medium">
 											{displayName(item.name)}
 										</p>
-										<p className="text-xs text-primary-foreground/70">
+										<p className="text-xs text-ink-foreground/70">
 											{item.quantity}
 										</p>
 									</div>
@@ -258,12 +256,12 @@ export function Demo() {
 				<motion.div whileTap={{ scale: 0.97 }}>
 					<Button
 						onClick={addItem}
-						className="w-full bg-lime text-primary hover:bg-lime/90"
+						className="w-full bg-lime text-ink hover:bg-lime/90"
 					>
 						{text.add}
 					</Button>
 				</motion.div>
-				<p className="text-center text-xs text-primary-foreground/60">
+				<p className="text-center text-xs text-ink-foreground/60">
 					{text.disclaimer}
 				</p>
 			</div>

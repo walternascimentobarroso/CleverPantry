@@ -95,7 +95,7 @@ const messages: Messages<Copy> = {
 
 const icons: LucideIcon[] = [ShoppingCart, CalendarClock, ChefHat];
 const colors = ["bg-mint", "bg-peach", "bg-lilac"];
-const mockCard = "w-full -rotate-2 rounded-2xl bg-white p-4 text-sm shadow-lg";
+const mockCard = "w-full -rotate-2 rounded-2xl bg-card p-4 text-sm shadow-lg";
 
 function ShoppingMock({ list }: { list: string[] }) {
 	return (
@@ -179,7 +179,7 @@ export function Features() {
 									transition={{ duration: 0.2 }}
 									className={`flex h-full flex-col rounded-3xl border border-black/5 p-8 ${colors[index]}`}
 								>
-									<div className="flex size-11 items-center justify-center rounded-xl border bg-white">
+									<div className="flex size-11 items-center justify-center rounded-xl border bg-card">
 										<Icon className="size-5" />
 									</div>
 									<h3 className="mt-6 text-2xl font-medium">

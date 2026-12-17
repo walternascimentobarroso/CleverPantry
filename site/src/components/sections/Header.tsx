@@ -1,9 +1,17 @@
 "use client";
 
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight, ChevronDown, Leaf } from "lucide-react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ThemeMenu } from "@/components/ThemeMenu";
+import { buttonVariants } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { type Locale, type Messages, useLocale } from "@/i18n/locale";
 import { APP_URL } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -31,7 +39,12 @@ const messages: Messages<{
 	},
 };
 
-const locales: Locale[] = ["en", "pt"];
+const languages: Record<Locale, { flag: string; label: string }> = {
+	en: { flag: "🇬🇧", label: "English" },
+	pt: { flag: "🇧🇷", label: "Português" },
+};
+
+const locales = Object.keys(languages) as Locale[];
 
 export function Header() {
 	const { locale, setLocale } = useLocale();
@@ -74,23 +87,33 @@ export function Header() {
 					))}
 				</nav>
 				<div className="flex items-center gap-2 sm:gap-3">
-					<fieldset aria-label={t.language} className="flex gap-0.5">
-						{locales.map((option) => (
-							<Button
-								key={option}
-								variant="ghost"
-								size="sm"
-								aria-pressed={locale === option}
-								className={cn(
-									"rounded-full text-xs",
-									locale === option ? "bg-muted font-bold" : "opacity-60",
-								)}
-								onClick={() => setLocale(option)}
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							aria-label={t.language}
+							className={cn(buttonVariants({ variant: "ghost" }), "gap-1.5")}
+						>
+							<span aria-hidden="true">{languages[locale].flag}</span>
+							<ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuRadioGroup
+								value={locale}
+								onValueChange={(value) => setLocale(value as Locale)}
 							>
-								{option.toUpperCase()}
-							</Button>
-						))}
-					</fieldset>
+								{locales.map((option) => (
+									<DropdownMenuRadioItem
+										key={option}
+										value={option}
+										closeOnClick
+									>
+										<span aria-hidden="true">{languages[option].flag}</span>
+										{languages[option].label}
+									</DropdownMenuRadioItem>
+								))}
+							</DropdownMenuRadioGroup>
+						</DropdownMenuContent>
+					</DropdownMenu>
+					<ThemeMenu />
 					<a
 						href={APP_URL}
 						className={cn(buttonVariants({ size: "pill" }), "px-4 sm:px-6")}

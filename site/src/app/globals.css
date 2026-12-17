@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+	--color-ink: var(--ink);
+	--color-ink-foreground: var(--ink-foreground);
 	--color-lime: var(--lime);
 	--color-forest: var(--forest);
 	--color-peach: var(--peach);
@@ -78,6 +80,8 @@
 	--chart-4: oklch(0.371 0 0);
 	--chart-5: oklch(0.269 0 0);
 	--radius: 0.625rem;
+	--ink: oklch(0.25 0.04 160);
+	--ink-foreground: oklch(0.985 0.01 110);
 	--lime: oklch(0.88 0.19 125);
 	--forest: oklch(0.38 0.1 150);
 	--peach: oklch(0.94 0.05 55);
@@ -94,6 +98,12 @@
 }
 
 .dark {
+	--ink: oklch(0.3 0.04 155);
+	--lime: oklch(0.76 0.21 130);
+	--forest: oklch(0.82 0.16 130);
+	--peach: oklch(0.3 0.04 55);
+	--lilac: oklch(0.3 0.04 320);
+	--mint: oklch(0.28 0.04 130);
 	--background: oklch(0.2 0.03 125);
 	--foreground: oklch(0.985 0 0);
 	--card: oklch(0.24 0.008 125);

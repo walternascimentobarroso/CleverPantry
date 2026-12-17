@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { LocaleProvider } from "@/i18n/locale";
+import { THEME_INIT_SCRIPT, ThemeProvider } from "@/theme/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+			</head>
 			<body className="min-h-screen bg-background text-foreground antialiased">
 				<noscript>
 					<style>
@@ -24,7 +28,9 @@ export default function RootLayout({
 					</style>
 				</noscript>
 				<MotionProvider>
-					<LocaleProvider>{children}</LocaleProvider>
+					<ThemeProvider>
+						<LocaleProvider>{children}</LocaleProvider>
+					</ThemeProvider>
 				</MotionProvider>
 			</body>
 		</html>
