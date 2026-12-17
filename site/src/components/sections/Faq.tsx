@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import {
 	Accordion,
@@ -104,7 +105,7 @@ export function Faq() {
 	return (
 		<section id="faq" className="py-24">
 			<div className="page-container grid gap-16 lg:grid-cols-[1fr_1.4fr]">
-				<div>
+				<Reveal x={-24} y={0}>
 					<SectionHeading eyebrow={eyebrow} lead={lead} accent={accent} />
 					<p className="mt-8 text-muted-foreground">
 						{help}{" "}
@@ -115,21 +116,22 @@ export function Faq() {
 							{hello}
 						</a>
 					</p>
-				</div>
+				</Reveal>
 				<Accordion className="gap-3">
-					{entries.map(({ question, answer }) => (
-						<AccordionItem
-							key={question}
-							value={question}
-							className="rounded-2xl border bg-card px-6 shadow-sm"
-						>
-							<AccordionTrigger className="py-5 text-base hover:no-underline">
-								{question}
-							</AccordionTrigger>
-							<AccordionContent className="pb-5 text-muted-foreground">
-								{answer}
-							</AccordionContent>
-						</AccordionItem>
+					{entries.map(({ question, answer }, index) => (
+						<Reveal key={question} delay={index * 0.08}>
+							<AccordionItem
+								value={question}
+								className="rounded-2xl border bg-card px-6 shadow-sm"
+							>
+								<AccordionTrigger className="py-5 text-base hover:no-underline">
+									{question}
+								</AccordionTrigger>
+								<AccordionContent className="pb-5 text-muted-foreground">
+									{answer}
+								</AccordionContent>
+							</AccordionItem>
+						</Reveal>
 					))}
 				</Accordion>
 			</div>

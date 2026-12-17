@@ -1,6 +1,9 @@
 "use client";
 
 import { ArrowRight, Check, Leaf } from "lucide-react";
+import { motion } from "motion/react";
+import { Parallax } from "@/components/motion/Parallax";
+import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { type Messages, useLocale } from "@/i18n/locale";
 import { APP_URL } from "@/lib/links";
@@ -38,6 +41,32 @@ const messages: Messages<{
 	},
 };
 
+const STEP = 0.08;
+
+function Enter({
+	order,
+	as: Tag = "div",
+	className,
+	children,
+}: {
+	order: number;
+	as?: "div" | "p" | "span";
+	className?: string;
+	children: React.ReactNode;
+}) {
+	const Component = motion[Tag];
+	return (
+		<Component
+			className={className}
+			initial={{ opacity: 0, y: 24 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ duration: 0.6, ease: "easeOut", delay: order * STEP }}
+		>
+			{children}
+		</Component>
+	);
+}
+
 export function Hero() {
 	const { locale } = useLocale();
 	const text = messages[locale];
@@ -46,24 +75,45 @@ export function Hero() {
 		<section id="hero" className="py-12 sm:py-20">
 			<div className="page-container grid items-center gap-12 lg:grid-cols-2">
 				<div className="space-y-6">
-					<p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-forest">
+					<Enter
+						as="p"
+						order={0}
+						className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-forest"
+					>
 						<Leaf className="size-4" aria-hidden="true" />
 						{text.eyebrow}
-					</p>
+					</Enter>
 					<h1 className="text-5xl font-bold leading-[1.02] tracking-tight lg:text-6xl">
-						{text.lines[0]}
-						<br />
-						{text.lines[1]}
-						<br />
-						<span className="text-forest">{text.lines[2]}</span>
+						<Enter as="span" order={1} className="block">
+							{text.lines[0]}
+						</Enter>
+						<Enter as="span" order={2} className="block">
+							{text.lines[1]}
+						</Enter>
+						<Enter as="span" order={3} className="block text-forest">
+							{text.lines[2]}
+						</Enter>
 					</h1>
-					<p className="max-w-xl text-lg text-muted-foreground">
+					<Enter
+						as="p"
+						order={4}
+						className="max-w-xl text-lg text-muted-foreground"
+					>
 						{text.subtitle}
-					</p>
-					<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-						<a href={APP_URL} className={buttonVariants({ size: "pill" })}>
+					</Enter>
+					<Enter
+						order={5}
+						className="flex flex-col gap-3 sm:flex-row sm:items-center"
+					>
+						<a
+							href={APP_URL}
+							className={`group ${buttonVariants({ size: "pill" })}`}
+						>
 							{text.primary}
-							<ArrowRight aria-hidden="true" />
+							<ArrowRight
+								className="transition-transform group-hover:translate-x-0.5"
+								aria-hidden="true"
+							/>
 						</a>
 						<a
 							href="#demo"
@@ -71,18 +121,26 @@ export function Hero() {
 						>
 							{text.secondary}
 						</a>
-					</div>
-					<p className="flex items-center gap-2 text-sm text-muted-foreground">
+					</Enter>
+					<Enter
+						as="p"
+						order={6}
+						className="flex items-center gap-2 text-sm text-muted-foreground"
+					>
 						<Check className="size-4 text-forest" aria-hidden="true" />
 						{text.badges}
-					</p>
+					</Enter>
 				</div>
-				<div
-					id="demo"
-					className="rounded-[2.5rem] bg-gradient-to-br from-lime to-mint p-6 sm:p-10"
-				>
-					<Demo />
-				</div>
+				<Reveal x={40} y={0} delay={0.3}>
+					<Parallax distance={30}>
+						<div
+							id="demo"
+							className="rounded-[2.5rem] bg-gradient-to-br from-lime to-mint p-6 sm:p-10"
+						>
+							<Demo />
+						</div>
+					</Parallax>
+				</Reveal>
 			</div>
 		</section>
 	);

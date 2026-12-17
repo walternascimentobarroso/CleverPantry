@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { LocaleProvider } from "@/i18n/locale";
 import "./globals.css";
 
@@ -15,7 +16,16 @@ export default function RootLayout({
 	return (
 		<html lang="en">
 			<body className="min-h-screen bg-background text-foreground antialiased">
-				<LocaleProvider>{children}</LocaleProvider>
+				<noscript>
+					<style>
+						{
+							'[style*="opacity: 0"]{opacity:1!important;transform:none!important}'
+						}
+					</style>
+				</noscript>
+				<MotionProvider>
+					<LocaleProvider>{children}</LocaleProvider>
+				</MotionProvider>
 			</body>
 		</html>
 	);

@@ -1,6 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { CountUp } from "@/components/motion/CountUp";
 import { Button } from "@/components/ui/button";
 import { type Locale, type Messages, useLocale } from "@/i18n/locale";
 import { cn } from "@/lib/utils";
@@ -162,11 +164,15 @@ export function Demo() {
 				</div>
 				<div className="grid grid-cols-2 gap-3">
 					<div className="rounded-2xl bg-white/10 p-3">
-						<p className="text-2xl font-bold">{allItems.length}</p>
+						<p className="text-2xl font-bold">
+							<CountUp value={allItems.length} />
+						</p>
 						<p className="text-xs text-primary-foreground/70">{text.inHome}</p>
 					</div>
 					<div className="rounded-2xl bg-white/10 p-3">
-						<p className="text-2xl font-bold text-lime">{useFirstCount}</p>
+						<p className="text-2xl font-bold text-lime">
+							<CountUp value={useFirstCount} />
+						</p>
 						<p className="text-xs text-primary-foreground/70">
 							{text.useFirst}
 						</p>
@@ -180,73 +186,98 @@ export function Demo() {
 							aria-pressed={key === place}
 							onClick={() => setPlace(key)}
 							className={cn(
-								"rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+								"relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
 								key === place
-									? "bg-lime text-primary"
+									? "text-primary"
 									: "bg-white/10 text-primary-foreground/80 hover:bg-white/20",
 							)}
 						>
-							{text.places[key]}
+							{key === place && (
+								<motion.span
+									layoutId="place-pill"
+									className="absolute inset-0 rounded-full bg-lime"
+								/>
+							)}
+							<span className="relative">{text.places[key]}</span>
 						</button>
 					))}
 				</div>
 				<ul className="space-y-2">
-					{items[place].map((item, index) => (
-						<li
-							// biome-ignore lint/suspicious/noArrayIndexKey: sample items may repeat names
-							key={`${item.name}-${index}`}
-							className="space-y-2 rounded-2xl bg-white/10 p-3"
-						>
-							<div className="flex items-center gap-3">
-								<span className="text-2xl" aria-hidden="true">
-									{emojis[item.name] ?? "🛒"}
-								</span>
-								<div className="min-w-0 flex-1">
-									<p className="truncate font-medium">
-										{displayName(item.name)}
-									</p>
-									<p className="text-xs text-primary-foreground/70">
-										{item.quantity}
-									</p>
-								</div>
-								<span
-									className={cn(
-										"rounded-full px-2.5 py-1 text-xs font-medium",
-										badgeTone(item.daysLeft),
-									)}
-								>
-									{expiryLabel(item.daysLeft)}
-								</span>
-							</div>
-							<div
-								role="progressbar"
-								aria-label={`${item.used}% ${text.used}`}
-								aria-valuemin={0}
-								aria-valuemax={100}
-								aria-valuenow={item.used}
-								className="h-1.5 overflow-hidden rounded-full bg-white/10"
+					<AnimatePresence initial={false} mode="popLayout">
+						{items[place].map((item, index) => (
+							<motion.li
+								layout
+								initial={{ opacity: 0, scale: 0.9 }}
+								animate={{ opacity: 1, scale: 1 }}
+								exit={{ opacity: 0, scale: 0.9 }}
+								// biome-ignore lint/suspicious/noArrayIndexKey: sample items may repeat names
+								key={`${place}-${item.name}-${index}`}
+								className="space-y-2 rounded-2xl bg-white/10 p-3"
 							>
+								<div className="flex items-center gap-3">
+									<span className="text-2xl" aria-hidden="true">
+										{emojis[item.name] ?? "🛒"}
+									</span>
+									<div className="min-w-0 flex-1">
+										<p className="truncate font-medium">
+											{displayName(item.name)}
+										</p>
+										<p className="text-xs text-primary-foreground/70">
+											{item.quantity}
+										</p>
+									</div>
+									<span
+										className={cn(
+											"rounded-full px-2.5 py-1 text-xs font-medium",
+											badgeTone(item.daysLeft),
+										)}
+									>
+										{expiryLabel(item.daysLeft)}
+									</span>
+								</div>
 								<div
-									className="h-full bg-lime transition-all"
-									style={{ width: `${item.used}%` }}
-								/>
-							</div>
-						</li>
-					))}
+									role="progressbar"
+									aria-label={`${item.used}% ${text.used}`}
+									aria-valuemin={0}
+									aria-valuemax={100}
+									aria-valuenow={item.used}
+									className="h-1.5 overflow-hidden rounded-full bg-white/10"
+								>
+									<motion.div
+										className="h-full bg-lime"
+										initial={{ width: 0 }}
+										whileInView={{ width: `${item.used}%` }}
+										viewport={{ once: true }}
+										transition={{ duration: 0.8, ease: "easeOut" }}
+									/>
+								</div>
+							</motion.li>
+						))}
+					</AnimatePresence>
 				</ul>
-				<Button
-					onClick={addItem}
-					className="w-full bg-lime text-primary hover:bg-lime/90"
-				>
-					{text.add}
-				</Button>
+				<motion.div whileTap={{ scale: 0.97 }}>
+					<Button
+						onClick={addItem}
+						className="w-full bg-lime text-primary hover:bg-lime/90"
+					>
+						{text.add}
+					</Button>
+				</motion.div>
 				<p className="text-center text-xs text-primary-foreground/60">
 					{text.disclaimer}
 				</p>
 			</div>
-			<div className="absolute -left-4 -top-4 hidden rounded-2xl bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg sm:block lg:-left-10">
+			<motion.div
+				animate={{ y: [0, -6, 0] }}
+				transition={{
+					duration: 4,
+					repeat: Number.POSITIVE_INFINITY,
+					ease: "easeInOut",
+				}}
+				className="absolute -left-4 -top-4 hidden rounded-2xl bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg sm:block lg:-left-10"
+			>
 				🥬 {text.nudge}
-			</div>
+			</motion.div>
 		</div>
 	);
 }

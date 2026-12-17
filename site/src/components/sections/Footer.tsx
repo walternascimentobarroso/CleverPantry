@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/motion/Reveal";
 import { type Messages, useLocale } from "@/i18n/locale";
 
 const messages: Messages<{
@@ -28,7 +29,7 @@ export function Footer() {
 
 	return (
 		<footer className="py-16">
-			<div className="page-container">
+			<Reveal className="page-container">
 				<div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
 					<p className="text-3xl font-semibold tracking-tight sm:text-4xl">
 						{t.line1}
@@ -48,7 +49,7 @@ export function Footer() {
 				<p className="text-sm text-muted-foreground">
 					© 2026 CleverPantry. {t.rights}
 				</p>
-			</div>
+			</Reveal>
 		</footer>
 	);
 }

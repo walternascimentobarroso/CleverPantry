@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, Leaf, ListChecks, ShoppingBasket } from "lucide-react";
+import { Reveal } from "@/components/motion/Reveal";
 import { type Messages, useLocale } from "@/i18n/locale";
 
 const messages: Messages<string[]> = {
@@ -28,12 +29,11 @@ export function Benefits() {
 				{messages[locale].map((text, index) => {
 					const Icon = icons[index];
 					return (
-						<li
-							key={text}
-							className="flex items-center gap-3 text-sm font-medium text-forest"
-						>
-							<Icon className="size-5 shrink-0" aria-hidden />
-							{text}
+						<li key={text} className="text-sm font-medium text-forest">
+							<Reveal delay={index * 0.08} className="flex items-center gap-3">
+								<Icon className="size-5 shrink-0" aria-hidden />
+								{text}
+							</Reveal>
 						</li>
 					);
 				})}

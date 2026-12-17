@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowRight, Bell, ChefHat, ScanLine } from "lucide-react";
+import { motion } from "motion/react";
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { type Messages, useLocale } from "@/i18n/locale";
 import { APP_URL } from "@/lib/links";
@@ -70,7 +72,7 @@ export function HowItWorks() {
 	return (
 		<section id="how-it-works" className="bg-mint/40 py-24">
 			<div className="page-container grid gap-16 lg:grid-cols-2">
-				<div className="flex flex-col items-start gap-6">
+				<Reveal x={-24} y={0} className="flex flex-col items-start gap-6">
 					<SectionHeading eyebrow={eyebrow} lead={lead} accent={accent} />
 					<p className="max-w-md text-muted-foreground">{intro}</p>
 					<a
@@ -80,23 +82,39 @@ export function HowItWorks() {
 						{cta}
 						<ArrowRight className="size-4" />
 					</a>
-				</div>
+				</Reveal>
 				<ol>
 					{steps.map((step, index) => {
 						const Icon = icons[index];
 						return (
-							<li
-								key={step.title}
-								className="flex items-center gap-6 border-b py-8 first:pt-0"
-							>
-								<span className="flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-medium">
-									{String(index + 1).padStart(2, "0")}
-								</span>
-								<div className="flex-1">
-									<h3 className="text-xl font-medium">{step.title}</h3>
-									<p className="mt-1 text-muted-foreground">{step.text}</p>
-								</div>
-								<Icon className="size-6 shrink-0 text-forest" />
+							<li key={step.title} className="relative py-8 first:pt-0">
+								<Reveal
+									delay={index * 0.12}
+									className="flex items-center gap-6"
+								>
+									<motion.span
+										initial={{ scale: 0.6 }}
+										whileInView={{ scale: 1 }}
+										viewport={{ once: true }}
+										transition={{ duration: 0.4, delay: index * 0.12 + 0.2 }}
+										className="flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-medium"
+									>
+										{String(index + 1).padStart(2, "0")}
+									</motion.span>
+									<div className="flex-1">
+										<h3 className="text-xl font-medium">{step.title}</h3>
+										<p className="mt-1 text-muted-foreground">{step.text}</p>
+									</div>
+									<Icon className="size-6 shrink-0 text-forest" />
+								</Reveal>
+								<motion.div
+									aria-hidden
+									initial={{ scaleX: 0 }}
+									whileInView={{ scaleX: 1 }}
+									viewport={{ once: true }}
+									transition={{ duration: 0.8, delay: index * 0.12 + 0.3 }}
+									className="absolute inset-x-0 bottom-0 h-px origin-left bg-border"
+								/>
 							</li>
 						);
 					})}

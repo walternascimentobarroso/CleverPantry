@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowRight, Leaf } from "lucide-react";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { type Locale, type Messages, useLocale } from "@/i18n/locale";
 import { APP_URL } from "@/lib/links";
@@ -34,6 +36,9 @@ const locales: Locale[] = ["en", "pt"];
 export function Header() {
 	const { locale, setLocale } = useLocale();
 	const t = messages[locale];
+	const [scrolled, setScrolled] = useState(false);
+	const { scrollY } = useScroll();
+	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 20));
 	const links = [
 		{ href: "#features", label: t.features },
 		{ href: "#how-it-works", label: t.howItWorks },
@@ -41,7 +46,12 @@ export function Header() {
 	];
 
 	return (
-		<header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur">
+		<header
+			className={cn(
+				"sticky top-0 z-50 border-b border-border/50 backdrop-blur transition-[background-color,box-shadow] duration-300",
+				scrolled ? "bg-background/95 shadow-md" : "bg-background/80",
+			)}
+		>
 			<div className="page-container flex h-20 items-center justify-between gap-4">
 				<a
 					href="#top"
