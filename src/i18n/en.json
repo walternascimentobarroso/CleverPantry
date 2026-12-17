@@ -32,6 +32,7 @@
 	"expiryDate": "Expiry date (optional)",
 	"confirmStore": "Save",
 	"itemsBought": "items bought",
+	"shoppingProgress": "Shopping progress",
 	"restockLabel": "Add {name} to the shopping list",
 	"viewLabel": "View {name}",
 	"editTitle": "Edit item",

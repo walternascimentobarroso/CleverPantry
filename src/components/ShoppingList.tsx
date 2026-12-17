@@ -85,6 +85,8 @@ export function ShoppingList() {
 		items.filter((item) => !isConsumed(item) && item.location === location)
 			.length;
 	const itemsOnHand = items.filter(isOnHand);
+	const boughtCount = countAt("bought");
+	const totalToShop = boughtCount + countAt("shopping");
 
 	return (
 		<div className="space-y-4 pb-20">
@@ -93,18 +95,35 @@ export function ShoppingList() {
 			) : (
 				<>
 					{isShoppingSection ? (
-						<div className="grid grid-cols-2 gap-3">
-							<StatCard
-								icon={ShoppingCartIcon}
-								value={countAt("shopping")}
-								label={t("itemsToBuy")}
-							/>
-							<StatCard
-								icon={CircleCheckIcon}
-								value={countAt("bought")}
-								label={t("itemsBought")}
-							/>
-						</div>
+						<>
+							<div className="grid grid-cols-2 gap-3">
+								<StatCard
+									icon={ShoppingCartIcon}
+									value={countAt("shopping")}
+									label={t("itemsToBuy")}
+								/>
+								<StatCard
+									icon={CircleCheckIcon}
+									value={countAt("bought")}
+									label={t("itemsBought")}
+								/>
+							</div>
+							{totalToShop > 0 && (
+								<div
+									role="progressbar"
+									aria-label={t("shoppingProgress")}
+									aria-valuemin={0}
+									aria-valuemax={totalToShop}
+									aria-valuenow={boughtCount}
+									className="h-2 overflow-hidden rounded-full bg-card"
+								>
+									<div
+										className="h-full bg-primary transition-all"
+										style={{ width: `${(boughtCount / totalToShop) * 100}%` }}
+									/>
+								</div>
+							)}
+						</>
 					) : isConsumedSection ? (
 						<StatCard
 							icon={CookingPotIcon}

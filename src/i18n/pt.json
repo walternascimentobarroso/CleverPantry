@@ -32,6 +32,7 @@
 	"expiryDate": "Data de validade (opcional)",
 	"confirmStore": "Guardar",
 	"itemsBought": "itens comprados",
+	"shoppingProgress": "Progresso das compras",
 	"restockLabel": "Adicionar {name} à lista de compras",
 	"viewLabel": "Ver {name}",
 	"editTitle": "Editar item",
