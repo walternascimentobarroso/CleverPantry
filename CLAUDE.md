@@ -45,3 +45,14 @@ Notas:
 - Seguir `~/.claude/CLAUDE.md` (KISS, YAGNI, early return, sem comentários óbvios).
 - Biome em cada projeto (`npm run check`/`lint` dentro de `app/` ou `site/`).
 - Verificação: `npm run build` no projeto alterado.
+
+## Deploy
+
+Ambos na Vercel. Domínio próprio ainda não comprado (previsto para o futuro); até lá usam-se os URLs `.vercel.app`.
+
+| Projeto | URL | Painel |
+|---|---|---|
+| `site/` | https://site-delta-pearl-91.vercel.app/ | https://vercel.com/walternascimentobarrosos-projects/site |
+| `app/` | https://app-drab-gamma-16.vercel.app/ | https://vercel.com/walternascimentobarrosos-projects/app |
+
+Ao comprar o domínio: atualizar `APP_URL` (`site/src/lib`), sitemap/robots/metadata do site e o contacto `hello@cleverpantry.app`.
