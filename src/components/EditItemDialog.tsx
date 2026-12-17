@@ -15,12 +15,14 @@ type Props = {
 	onOpenChange: (open: boolean) => void;
 	onSave: (changes: ItemChanges) => void;
 	onRemove: () => void;
+	onConsume: () => void;
 };
 
 function EditForm({
 	item,
 	onSave,
 	onRemove,
+	onConsume,
 	onClose,
 }: Omit<Props, "open" | "onOpenChange"> & { onClose: () => void }) {
 	const { t } = useI18n();
@@ -75,6 +77,17 @@ function EditForm({
 					onChange={(event) => setExpiresAt(event.target.value)}
 				/>
 			</div>
+			<Button
+				type="button"
+				variant="outline"
+				className="w-full"
+				onClick={() => {
+					onConsume();
+					onClose();
+				}}
+			>
+				{t("markConsumed")}
+			</Button>
 			<div className="flex justify-end gap-2">
 				<Button
 					type="button"
@@ -99,6 +112,7 @@ export function EditItemDialog({
 	onOpenChange,
 	onSave,
 	onRemove,
+	onConsume,
 }: Props) {
 	return (
 		<AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -109,6 +123,7 @@ export function EditItemDialog({
 						item={item}
 						onSave={onSave}
 						onRemove={onRemove}
+						onConsume={onConsume}
 						onClose={() => onOpenChange(false)}
 					/>
 				</AlertDialog.Popup>

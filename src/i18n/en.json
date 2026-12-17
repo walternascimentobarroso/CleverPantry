@@ -43,5 +43,14 @@
 	"storeLabel": "Send {name} to the pantry",
 	"toBuy": "To buy",
 	"bought": "Bought",
-	"boughtLabel": "Bought: {name}"
+	"boughtLabel": "Bought: {name}",
+	"consumed": "Consumed",
+	"consumedOn": "Consumed on {date}",
+	"markConsumed": "Mark as consumed",
+	"buyAgain": "Buy again",
+	"returnToPantry": "Return to pantry",
+	"itemsConsumed": "items consumed",
+	"emptyConsumed": "Nothing consumed yet.",
+	"location": "Location",
+	"consumedAt": "Consumed on"
 }

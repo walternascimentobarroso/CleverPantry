@@ -43,5 +43,14 @@
 	"storeLabel": "Enviar {name} para a despensa",
 	"toBuy": "Comprar",
 	"bought": "Comprados",
-	"boughtLabel": "Comprado: {name}"
+	"boughtLabel": "Comprado: {name}",
+	"consumed": "Consumidos",
+	"consumedOn": "Consumido em {date}",
+	"markConsumed": "Marcar como consumido",
+	"buyAgain": "Comprar novamente",
+	"returnToPantry": "Devolver à despensa",
+	"itemsConsumed": "itens consumidos",
+	"emptyConsumed": "Ainda não consumiste nada.",
+	"location": "Localização",
+	"consumedAt": "Consumido em"
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
 	addItem,
+	consumeItem,
 	type Item,
 	type ItemChanges,
 	type Location,
@@ -8,6 +9,7 @@ import {
 	removeItem,
 	restockItem,
 	storeItem,
+	unconsumeItem,
 	updateItem,
 } from "./shoppingList";
 
@@ -47,6 +49,9 @@ export function useShoppingList() {
 			setItems((current) => storeItem(current, id, "bought")),
 		unmarkBought: (id: string) =>
 			setItems((current) => storeItem(current, id, "shopping")),
+		consume: (id: string) => setItems((current) => consumeItem(current, id)),
+		unconsume: (id: string) =>
+			setItems((current) => unconsumeItem(current, id)),
 		restock: (id: string) => setItems((current) => restockItem(current, id)),
 		update: (id: string, changes: ItemChanges) =>
 			setItems((current) => updateItem(current, id, changes)),

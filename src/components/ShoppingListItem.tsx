@@ -7,6 +7,7 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
+import { ConsumedItemDialog, formatDay } from "@/components/ConsumedItemDialog";
 import { EditItemDialog } from "@/components/EditItemDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +19,7 @@ import {
 	expiryStatus,
 	type Item,
 	type ItemChanges,
+	isConsumed,
 	type Location,
 	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
@@ -50,6 +52,8 @@ type Props = {
 	onUpdate: (id: string, changes: ItemChanges) => void;
 	onStore: (id: string, location: Location, expiresAt?: string) => void;
 	onRemove: (id: string) => void;
+	onConsume: (id: string) => void;
+	onUnconsume: (id: string) => void;
 };
 
 export function ShoppingListItem({
@@ -60,8 +64,10 @@ export function ShoppingListItem({
 	onUpdate,
 	onStore,
 	onRemove,
+	onConsume,
+	onUnconsume,
 }: Props) {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 	const [justAdded, setJustAdded] = useState(false);
 	const [viewing, setViewing] = useState(false);
@@ -71,6 +77,7 @@ export function ShoppingListItem({
 	const isShopping = item.location === "shopping";
 	const isBought = item.location === "bought";
 	const isPending = isShopping || isBought;
+	const consumed = isConsumed(item);
 	const days = item.expiresAt ? daysLeft(item.expiresAt) : undefined;
 	const status = days === undefined ? undefined : expiryStatus(days);
 	const styles = STATUS_STYLES[status ?? "ok"];
@@ -104,7 +111,15 @@ export function ShoppingListItem({
 					{!isPending && (
 						<div className="flex items-center gap-2 text-sm">
 							<span className="text-muted-foreground">{t(item.location)}</span>
-							{status && <span className={styles.label}>{expiryText}</span>}
+							{consumed && item.consumedAt ? (
+								<span className="text-muted-foreground">
+									{t("consumedOn", {
+										date: formatDay(item.consumedAt, locale),
+									})}
+								</span>
+							) : (
+								status && <span className={styles.label}>{expiryText}</span>
+							)}
 						</div>
 					)}
 				</div>
@@ -187,13 +202,24 @@ export function ShoppingListItem({
 					</Tooltip>
 				)}
 			</li>
-			{!isPending && (
+			{!isPending && consumed && (
+				<ConsumedItemDialog
+					item={item}
+					open={viewing}
+					onOpenChange={setViewing}
+					onBuyAgain={() => onRestock(item.id)}
+					onReturn={() => onUnconsume(item.id)}
+					onRemove={() => setConfirmingRemoval(true)}
+				/>
+			)}
+			{!isPending && !consumed && (
 				<EditItemDialog
 					item={item}
 					open={viewing}
 					onOpenChange={setViewing}
 					onSave={(changes) => onUpdate(item.id, changes)}
 					onRemove={() => setConfirmingRemoval(true)}
+					onConsume={() => onConsume(item.id)}
 				/>
 			)}
 			{isBought && (

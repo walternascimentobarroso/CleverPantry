@@ -17,6 +17,7 @@ export type Item = {
 	quantity: number;
 	location: Location;
 	expiresAt?: string;
+	consumedAt?: string;
 };
 
 export type ExpiryStatus = "expired" | "today" | "soon" | "ok";
@@ -108,8 +109,38 @@ export function expiryStatus(days: number): ExpiryStatus {
 	return days <= SOON_DAYS ? "soon" : "ok";
 }
 
+export function isConsumed(item: Item): boolean {
+	return item.consumedAt !== undefined;
+}
+
 export function isOnHand(item: Item): boolean {
-	return item.location !== "shopping" && item.location !== "bought";
+	return (
+		item.location !== "shopping" &&
+		item.location !== "bought" &&
+		!isConsumed(item)
+	);
+}
+
+function toIsoDay(date: Date): string {
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function consumeItem(
+	items: Item[],
+	id: string,
+	today: Date = new Date(),
+): Item[] {
+	return items.map((item) =>
+		item.id === id ? { ...item, consumedAt: toIsoDay(today) } : item,
+	);
+}
+
+export function unconsumeItem(items: Item[], id: string): Item[] {
+	return items.map((item) =>
+		item.id === id ? { ...item, consumedAt: undefined } : item,
+	);
 }
 
 export function isUseFirst(item: Item, today: Date = new Date()): boolean {

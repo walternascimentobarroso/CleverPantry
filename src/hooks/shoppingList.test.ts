@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
 	addItem,
+	consumeItem,
 	daysLeft,
 	expiryStatus,
+	isConsumed,
 	isOnHand,
 	isUseFirst,
 	migrateItem,
 	removeItem,
 	restockItem,
 	storeItem,
+	unconsumeItem,
 	updateItem,
 } from "./shoppingList";
 
@@ -131,5 +134,30 @@ describe("shoppingList", () => {
 		const items = [item];
 		expect(updateItem(items, item.id, { ...changes, name: " " })).toBe(items);
 		expect(updateItem(items, item.id, { ...changes, quantity: 0 })).toBe(items);
+	});
+
+	it("consumes an item and can revert it keeping location and expiry", () => {
+		const stored = addItem([], "Leite", 1, "fridge", "2026-12-20");
+		const consumed = consumeItem(stored, stored[0].id, today);
+		expect(consumed[0]).toMatchObject({
+			location: "fridge",
+			expiresAt: "2026-12-20",
+			consumedAt: "2026-12-16",
+		});
+		expect(isConsumed(consumed[0])).toBe(true);
+		expect(isOnHand(consumed[0])).toBe(false);
+		expect(isUseFirst(consumed[0], today)).toBe(false);
+		const reverted = unconsumeItem(consumed, stored[0].id);
+		expect(isConsumed(reverted[0])).toBe(false);
+		expect(isOnHand(reverted[0])).toBe(true);
+	});
+
+	it("restocks from a consumed item", () => {
+		const stored = addItem([], "Leite", 1, "fridge");
+		const consumed = consumeItem(stored, stored[0].id, today);
+		expect(restockItem(consumed, stored[0].id)[0]).toMatchObject({
+			name: "Leite",
+			location: "shopping",
+		});
 	});
 });

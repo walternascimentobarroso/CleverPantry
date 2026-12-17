@@ -1,12 +1,14 @@
 import {
 	CircleCheckIcon,
 	ClockIcon,
+	CookingPotIcon,
 	RefrigeratorIcon,
 	ShoppingBasketIcon,
 	ShoppingCartIcon,
 } from "lucide-react";
 import { useState } from "react";
 import {
+	isConsumed,
 	isOnHand,
 	isUseFirst,
 	type Location,
@@ -33,14 +35,23 @@ export function ShoppingList() {
 		restock,
 		update,
 		remove,
+		consume,
+		unconsume,
 	} = useShoppingList();
-	const [activeLocation, setActiveLocation] = useState<Location>("shopping");
+	const [activeLocation, setActiveLocation] = useState<Location | "consumed">(
+		"shopping",
+	);
 	const isShopping = activeLocation === "shopping";
+	const isConsumedSection = activeLocation === "consumed";
 	const isShoppingSection = isShopping || activeLocation === "bought";
 	const tabs: readonly Location[] = isShoppingSection
 		? SHOPPING_TABS
 		: STORE_LOCATIONS;
-	const visibleItems = items.filter((item) => item.location === activeLocation);
+	const visibleItems = items.filter((item) =>
+		isConsumedSection
+			? isConsumed(item)
+			: !isConsumed(item) && item.location === activeLocation,
+	);
 	const sections = [
 		{
 			key: "shoppingList",
@@ -51,12 +62,19 @@ export function ShoppingList() {
 		{
 			key: "pantries",
 			icon: RefrigeratorIcon,
-			active: !isShoppingSection,
+			active: !isShoppingSection && !isConsumedSection,
 			open: "fridge",
+		},
+		{
+			key: "consumed",
+			icon: CookingPotIcon,
+			active: isConsumedSection,
+			open: "consumed",
 		},
 	] as const;
 	const countAt = (location: Location) =>
-		items.filter((item) => item.location === location).length;
+		items.filter((item) => !isConsumed(item) && item.location === location)
+			.length;
 	const itemsOnHand = items.filter(isOnHand);
 
 	return (
@@ -74,6 +92,12 @@ export function ShoppingList() {
 						label={t("itemsBought")}
 					/>
 				</div>
+			) : isConsumedSection ? (
+				<StatCard
+					icon={CookingPotIcon}
+					value={visibleItems.length}
+					label={t("itemsConsumed")}
+				/>
 			) : (
 				<div className="grid grid-cols-2 gap-3">
 					<StatCard
@@ -88,33 +112,35 @@ export function ShoppingList() {
 					/>
 				</div>
 			)}
-			<div
-				role="tablist"
-				className={cn(
-					"grid gap-2",
-					isShoppingSection ? "grid-cols-2" : "grid-cols-3",
-				)}
-			>
-				{tabs.map((location) => (
-					<button
-						key={location}
-						type="button"
-						role="tab"
-						aria-selected={location === activeLocation}
-						onClick={() => setActiveLocation(location)}
-						className={cn(
-							"cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-sm font-medium",
-							location === activeLocation
-								? "bg-primary/15 text-primary"
-								: "bg-card",
-						)}
-					>
-						{t(location === "shopping" ? "toBuy" : location)}
-					</button>
-				))}
-			</div>
+			{!isConsumedSection && (
+				<div
+					role="tablist"
+					className={cn(
+						"grid gap-2",
+						isShoppingSection ? "grid-cols-2" : "grid-cols-3",
+					)}
+				>
+					{tabs.map((location) => (
+						<button
+							key={location}
+							type="button"
+							role="tab"
+							aria-selected={location === activeLocation}
+							onClick={() => setActiveLocation(location)}
+							className={cn(
+								"cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-sm font-medium",
+								location === activeLocation
+									? "bg-primary/15 text-primary"
+									: "bg-card",
+							)}
+						>
+							{t(location === "shopping" ? "toBuy" : location)}
+						</button>
+					))}
+				</div>
+			)}
 			{isShopping && <AddItemForm onAdd={add} />}
-			{!isShoppingSection && (
+			{!isShoppingSection && !isConsumedSection && (
 				<AddPantryItemDialog
 					defaultLocation={activeLocation}
 					onAdd={(name, quantity, location, expiresAt) => {
@@ -125,7 +151,7 @@ export function ShoppingList() {
 			)}
 			{visibleItems.length === 0 ? (
 				<p className="text-muted-foreground py-6 text-center text-sm">
-					{t("emptyList")}
+					{t(isConsumedSection ? "emptyConsumed" : "emptyList")}
 				</p>
 			) : (
 				<ul className="space-y-2">
@@ -139,12 +165,14 @@ export function ShoppingList() {
 							onRestock={restock}
 							onUpdate={update}
 							onRemove={remove}
+							onConsume={consume}
+							onUnconsume={unconsume}
 						/>
 					))}
 				</ul>
 			)}
 			<nav className="fixed inset-x-0 bottom-0 border-t bg-card">
-				<div className="mx-auto grid max-w-xl grid-cols-2">
+				<div className="mx-auto grid max-w-xl grid-cols-3">
 					{sections.map(({ key, icon: Icon, active, open }) => (
 						<button
 							key={key}
