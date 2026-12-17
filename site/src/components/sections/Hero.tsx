@@ -70,7 +70,10 @@ export function Hero() {
 	const text = messages[locale];
 
 	return (
-		<section id="hero" className="relative isolate overflow-hidden py-24 sm:py-32">
+		<section
+			id="hero"
+			className="relative isolate overflow-hidden py-24 sm:py-32"
+		>
 			<Parallax distance={40} className="absolute -inset-y-12 inset-x-0 -z-10">
 				<div
 					aria-hidden="true"

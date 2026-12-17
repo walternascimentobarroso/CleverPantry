@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# CleverPantry: app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The CleverPantry application: shopping lists, fridge/pantry/freezer tracking and recipe suggestions. Vite + React 19 + TypeScript. All data stays in `localStorage`; there is no backend.
 
-Currently, two official plugins are available:
+Live: https://app-drab-gamma-16.vercel.app/ · Overview: [root README](../README.md)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Scripts
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["react", "typescript", "oxc"],
-	"options": {
-		"typeAware": true
-	},
-	"rules": {
-		"react/rules-of-hooks": "error",
-		"react/only-export-components": ["warn", { "allowConstantExport": true }]
-	}
-}
+```bash
+npm install
+npm run dev       # dev server
+npm run build     # tsc -b && vite build
+npm run lint      # biome check
+npm run check     # biome check --write
+npm test          # vitest run
+npm run preview   # serve the production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Structure
+
+```
+src/
+├── components/   Feature components (ShoppingList, Recipes, SettingsPage, …)
+│   └── ui/       shadcn/ui primitives (kept equivalent to site/)
+├── hooks/        shoppingList, useLists, recipes (logic + tests)
+├── i18n/         I18nProvider, locale.ts, en.json, pt.json
+├── theme/        ThemeProvider (light / dark / system)
+└── index.css     Design tokens (identical to site/src/app/globals.css)
+```
+
+## Stored data
+
+| Key | Content |
+|---|---|
+| `shopping-lists` | List metadata |
+| `shopping-list` | Items |
+| `locale` | `en` or `pt` |
+| `theme` | `light`, `dark` or `system` |
+
+## Recipes
+
+Suggestions come from a built-in catalogue matched locally against items on hand (`src/hooks/recipes.ts`). No external service is called.
+
+## Conventions
+
+See the root [`CLAUDE.md`](../CLAUDE.md). Changes to storage, services or shared design tokens may require updating the legal pages and the site.

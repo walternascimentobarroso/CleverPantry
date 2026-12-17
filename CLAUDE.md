@@ -41,6 +41,19 @@ Notas:
 - Os blocos `:root` e `.dark` de `index.css` (app) e `globals.css` (site) são idênticos; manter assim (copiar o bloco inteiro).
 - Componentes UI (`components/ui/`) vêm do shadcn nos dois projetos: manter variantes e aparência equivalentes.
 
+## Regra 3 — READMEs vivos
+
+Três READMEs: `README.md` (raiz, completo, em inglês, serve de portfólio), `app/README.md` e `site/README.md`. Ao mexer em `app/` ou `site/`, rever se a mudança os afeta e, se sim, atualizá-los na mesma tarefa.
+
+Atualizar quando a mudança:
+- adicionar, remover ou alterar uma funcionalidade (README da raiz e do projeto);
+- mudar stack, dependências principais, scripts ou variáveis de ambiente;
+- mudar a estrutura de pastas, as chaves de `localStorage` ou os URLs de deploy;
+- concluir ou criar um item do roadmap (marcar `[x]` / acrescentar em `README.md`);
+- introduzir IA real: mudar a secção "About smart recipes" da raiz e de `app/README.md`.
+
+Se nada disto se aplica, dizê-lo numa linha no fim da tarefa ("READMEs: sem alterações").
+
 ## Convenções
 - Seguir `~/.claude/CLAUDE.md` (KISS, YAGNI, early return, sem comentários óbvios).
 - Biome em cada projeto (`npm run check`/`lint` dentro de `app/` ou `site/`).
@@ -55,4 +68,6 @@ Ambos na Vercel. Domínio próprio ainda não comprado (previsto para o futuro);
 | `site/` | https://site-delta-pearl-91.vercel.app/ | https://vercel.com/walternascimentobarrosos-projects/site |
 | `app/` | https://app-drab-gamma-16.vercel.app/ | https://vercel.com/walternascimentobarrosos-projects/app |
 
-Ao comprar o domínio: atualizar `APP_URL` (`site/src/lib`), sitemap/robots/metadata do site e o contacto `hello@cleverpantry.app`.
+Ao comprar o domínio: atualizar `APP_URL` (`site/src/lib`), sitemap/robots/metadata do site e o contacto `hello@cleverpantry.app`. O URL do site (OG, canonical, sitemap, robots) vem de `SITE_URL` em `site/src/lib/site.ts`: mudar o fallback e a variável `NEXT_PUBLIC_SITE_URL` na Vercel.
+
+Variáveis do `site/` (ver `site/.env.example`): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`. Com export estático são lidas no build: definir na Vercel (Production e Preview) e fazer redeploy ao alterar. Sem a chave Web3Forms o formulário de contacto mostra erro.

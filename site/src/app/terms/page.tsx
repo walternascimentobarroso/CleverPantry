@@ -4,6 +4,16 @@ import { type LegalContent, LegalPage } from "@/components/legal/LegalPage";
 export const metadata: Metadata = {
 	title: "Terms of Use · CleverPantry",
 	description: "The terms that apply when you use CleverPantry.",
+	alternates: { canonical: "/terms" },
+	openGraph: {
+		title: "Terms of Use · CleverPantry",
+		description: "The terms that apply when you use CleverPantry.",
+		url: "/terms",
+	},
+	twitter: {
+		title: "Terms of Use · CleverPantry",
+		description: "The terms that apply when you use CleverPantry.",
+	},
 };
 
 const content: LegalContent = {
@@ -46,7 +56,7 @@ const content: LegalContent = {
 			{
 				title: "Disclaimers",
 				paragraphs: [
-					"CleverPantry is provided \"as is\" and \"as available\", without warranties of any kind. Expiry dates, recipe ideas and other suggestions are informational only and are not food safety, nutrition or medical advice. Always check food condition and labels yourself.",
+					'CleverPantry is provided "as is" and "as available", without warranties of any kind. Expiry dates, recipe ideas and other suggestions are informational only and are not food safety, nutrition or medical advice. Always check food condition and labels yourself.',
 				],
 			},
 			{

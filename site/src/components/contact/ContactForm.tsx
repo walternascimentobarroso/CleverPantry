@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { type Messages, useLocale } from "@/i18n/locale";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
-const WEB3FORMS_ACCESS_KEY = "c00ebeb4-4265-4e46-9d61-b94b8ced78ea";
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
 const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -50,6 +50,7 @@ export function ContactForm() {
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const form = event.currentTarget;
+		if (!WEB3FORMS_ACCESS_KEY) return setStatus("error");
 		setStatus("sending");
 		try {
 			const response = await fetch(WEB3FORMS_URL, {

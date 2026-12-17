@@ -4,6 +4,16 @@ import { type LegalContent, LegalPage } from "@/components/legal/LegalPage";
 export const metadata: Metadata = {
 	title: "Privacy Policy · CleverPantry",
 	description: "How CleverPantry handles your data.",
+	alternates: { canonical: "/privacy" },
+	openGraph: {
+		title: "Privacy Policy · CleverPantry",
+		description: "How CleverPantry handles your data.",
+		url: "/privacy",
+	},
+	twitter: {
+		title: "Privacy Policy · CleverPantry",
+		description: "How CleverPantry handles your data.",
+	},
 };
 
 const content: LegalContent = {
