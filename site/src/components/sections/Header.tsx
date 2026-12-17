@@ -53,9 +53,9 @@ export function Header() {
 	const { scrollY } = useScroll();
 	useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 20));
 	const links = [
-		{ href: "#features", label: t.features },
-		{ href: "#how-it-works", label: t.howItWorks },
-		{ href: "#faq", label: t.faq },
+		{ href: "/#features", label: t.features },
+		{ href: "/#how-it-works", label: t.howItWorks },
+		{ href: "/#faq", label: t.faq },
 	];
 
 	return (
@@ -67,7 +67,7 @@ export function Header() {
 		>
 			<div className="page-container flex h-20 items-center justify-between gap-4">
 				<a
-					href="#top"
+					href="/"
 					className="flex items-center gap-2 text-lg font-semibold"
 				>
 					<span className="flex size-7 items-center justify-center rounded-full bg-lime text-foreground">
