@@ -1,14 +1,23 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { Trash2Icon } from "lucide-react";
+import {
+	CheckIcon,
+	EyeIcon,
+	RefrigeratorIcon,
+	ShoppingCartIcon,
+	Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
+import { EditItemDialog } from "@/components/EditItemDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
 	daysLeft,
 	type ExpiryStatus,
 	expiryStatus,
 	type Item,
+	type ItemChanges,
 	type Location,
 	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
@@ -37,6 +46,8 @@ type Props = {
 	item: Item;
 	onBuy: (id: string) => void;
 	onUnbuy: (id: string) => void;
+	onRestock: (id: string) => void;
+	onUpdate: (id: string, changes: ItemChanges) => void;
 	onStore: (id: string, location: Location, expiresAt?: string) => void;
 	onRemove: (id: string) => void;
 };
@@ -45,11 +56,15 @@ export function ShoppingListItem({
 	item,
 	onBuy,
 	onUnbuy,
+	onRestock,
+	onUpdate,
 	onStore,
 	onRemove,
 }: Props) {
 	const { t } = useI18n();
 	const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+	const [justAdded, setJustAdded] = useState(false);
+	const [viewing, setViewing] = useState(false);
 	const [storing, setStoring] = useState(false);
 	const [location, setLocation] = useState<Location>("fridge");
 	const [expiresAt, setExpiresAt] = useState("");
@@ -61,7 +76,7 @@ export function ShoppingListItem({
 	const styles = STATUS_STYLES[status ?? "ok"];
 	const openDialog = () => {
 		if (isShopping) return onBuy(item.id);
-		return isBought ? setStoring(true) : setConfirmingRemoval(true);
+		return isBought ? setStoring(true) : setViewing(true);
 	};
 	const expiryText =
 		status === "today"
@@ -77,15 +92,16 @@ export function ShoppingListItem({
 				onClick={openDialog}
 				className={`flex cursor-pointer items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${isPending ? "border-l-primary" : styles.border} ${isBought ? "opacity-60" : ""}`}
 			>
+				<span className="min-w-8 rounded-full bg-muted px-2 py-0.5 text-center text-muted-foreground text-sm">
+					{item.quantity}×
+				</span>
 				<div className="min-w-0 flex-1">
 					<p
 						className={`truncate font-semibold ${isBought ? "line-through" : ""}`}
 					>
 						{item.name}
 					</p>
-					{isPending ? (
-						<p className="text-muted-foreground text-sm">{item.quantity}×</p>
-					) : (
+					{!isPending && (
 						<div className="flex items-center gap-2 text-sm">
 							<span className="text-muted-foreground">{t(item.location)}</span>
 							{status && <span className={styles.label}>{expiryText}</span>}
@@ -93,33 +109,93 @@ export function ShoppingListItem({
 					)}
 				</div>
 				{!isPending && (
-					<span className="text-muted-foreground text-sm">
-						{item.quantity}×
-					</span>
+					<Tooltip label={t("tipView")}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={(event) => {
+								event.stopPropagation();
+								setViewing(true);
+							}}
+							aria-label={t("viewLabel", { name: item.name })}
+						>
+							<EyeIcon className="text-muted-foreground" />
+						</Button>
+					</Tooltip>
 				)}
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					onClick={(event) => {
-						event.stopPropagation();
-						setConfirmingRemoval(true);
-					}}
-					aria-label={t("remove", { name: item.name })}
-				>
-					<Trash2Icon className="text-destructive" />
-				</Button>
-				<Checkbox
-					className="size-8 rounded-full"
-					checked={isBought}
-					onClick={(event) => event.stopPropagation()}
-					onCheckedChange={isBought ? () => onUnbuy(item.id) : openDialog}
-					aria-label={
-						isPending
-							? t("boughtLabel", { name: item.name })
-							: t("consumedLabel", { name: item.name })
-					}
-				/>
+				{!isPending && (
+					<Tooltip label={t("tipRestock")}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={(event) => {
+								event.stopPropagation();
+								onRestock(item.id);
+								setJustAdded(true);
+								setTimeout(() => setJustAdded(false), 600);
+							}}
+							aria-label={t("restockLabel", { name: item.name })}
+							className="active:scale-90"
+						>
+							{justAdded ? (
+								<CheckIcon className="animate-in zoom-in-50 text-green-500" />
+							) : (
+								<ShoppingCartIcon className="text-primary" />
+							)}
+						</Button>
+					</Tooltip>
+				)}
+				{isBought && (
+					<Tooltip label={t("tipStore")}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={(event) => {
+								event.stopPropagation();
+								setStoring(true);
+							}}
+							aria-label={t("storeLabel", { name: item.name })}
+						>
+							<RefrigeratorIcon className="text-primary" />
+						</Button>
+					</Tooltip>
+				)}
+				{isPending && (
+					<Tooltip label={t("confirmRemove")}>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={(event) => {
+								event.stopPropagation();
+								setConfirmingRemoval(true);
+							}}
+							aria-label={t("remove", { name: item.name })}
+						>
+							<Trash2Icon className="text-destructive" />
+						</Button>
+					</Tooltip>
+				)}
+				{isPending && (
+					<Tooltip label={t(isBought ? "tipUnbuy" : "tipBuy")}>
+						<Checkbox
+							className="size-8 rounded-full"
+							checked={isBought}
+							onClick={(event) => event.stopPropagation()}
+							onCheckedChange={isBought ? () => onUnbuy(item.id) : openDialog}
+							aria-label={t("boughtLabel", { name: item.name })}
+						/>
+					</Tooltip>
+				)}
 			</li>
+			{!isPending && (
+				<EditItemDialog
+					item={item}
+					open={viewing}
+					onOpenChange={setViewing}
+					onSave={(changes) => onUpdate(item.id, changes)}
+					onRemove={() => setConfirmingRemoval(true)}
+				/>
+			)}
 			{isBought && (
 				<AlertDialog.Root open={storing} onOpenChange={setStoring}>
 					<AlertDialog.Portal>

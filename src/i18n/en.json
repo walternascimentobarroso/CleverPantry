@@ -32,8 +32,16 @@
 	"expiryDate": "Expiry date (optional)",
 	"confirmStore": "Save",
 	"itemsBought": "items bought",
+	"restockLabel": "Add {name} to the shopping list",
+	"viewLabel": "View {name}",
+	"editTitle": "Edit item",
+	"tipView": "View details",
+	"tipRestock": "Add to shopping list",
+	"tipBuy": "Mark as bought",
+	"tipUnbuy": "Back to buy",
+	"tipStore": "Send to pantry",
+	"storeLabel": "Send {name} to the pantry",
 	"toBuy": "To buy",
 	"bought": "Bought",
-	"boughtLabel": "Bought: {name}",
-	"consumedLabel": "Consumed: {name}"
+	"boughtLabel": "Bought: {name}"
 }

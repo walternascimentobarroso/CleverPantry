@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { ShoppingList } from "@/components/ShoppingList";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LOCALES } from "@/i18n/locale";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -35,15 +36,16 @@ export default function App() {
 							{option.toUpperCase()}
 						</Button>
 					))}
-					<Button
-						size="icon"
-						variant="ghost"
-						aria-label={t("theme", { name: t(theme) })}
-						title={t("theme", { name: t(theme) })}
-						onClick={cycleTheme}
-					>
-						<ThemeIcon />
-					</Button>
+					<Tooltip label={t("theme", { name: t(theme) })}>
+						<Button
+							size="icon"
+							variant="ghost"
+							aria-label={t("theme", { name: t(theme) })}
+							onClick={cycleTheme}
+						>
+							<ThemeIcon />
+						</Button>
+					</Tooltip>
 				</div>
 				<p className="flex items-center gap-2 text-sm font-bold tracking-wide text-primary">
 					<ShoppingBasketIcon className="size-5" />

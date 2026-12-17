@@ -24,8 +24,16 @@ const SHOPPING_TABS = ["shopping", "bought"] as const;
 
 export function ShoppingList() {
 	const { t } = useI18n();
-	const { items, add, store, markBought, unmarkBought, remove } =
-		useShoppingList();
+	const {
+		items,
+		add,
+		store,
+		markBought,
+		unmarkBought,
+		restock,
+		update,
+		remove,
+	} = useShoppingList();
 	const [activeLocation, setActiveLocation] = useState<Location>("shopping");
 	const isShopping = activeLocation === "shopping";
 	const isShoppingSection = isShopping || activeLocation === "bought";
@@ -128,6 +136,8 @@ export function ShoppingList() {
 							onBuy={markBought}
 							onUnbuy={unmarkBought}
 							onStore={store}
+							onRestock={restock}
+							onUpdate={update}
 							onRemove={remove}
 						/>
 					))}

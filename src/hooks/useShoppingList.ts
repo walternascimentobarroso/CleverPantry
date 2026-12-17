@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import {
 	addItem,
 	type Item,
+	type ItemChanges,
 	type Location,
 	migrateItem,
 	removeItem,
+	restockItem,
 	storeItem,
+	updateItem,
 } from "./shoppingList";
 
 const STORAGE_KEY = "shopping-list";
@@ -44,6 +47,9 @@ export function useShoppingList() {
 			setItems((current) => storeItem(current, id, "bought")),
 		unmarkBought: (id: string) =>
 			setItems((current) => storeItem(current, id, "shopping")),
+		restock: (id: string) => setItems((current) => restockItem(current, id)),
+		update: (id: string, changes: ItemChanges) =>
+			setItems((current) => updateItem(current, id, changes)),
 		remove: (id: string) => setItems((current) => removeItem(current, id)),
 	};
 }

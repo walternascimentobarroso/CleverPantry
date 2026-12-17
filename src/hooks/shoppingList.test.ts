@@ -7,7 +7,9 @@ import {
 	isUseFirst,
 	migrateItem,
 	removeItem,
+	restockItem,
 	storeItem,
+	updateItem,
 } from "./shoppingList";
 
 const today = new Date(2026, 11, 16);
@@ -103,5 +105,31 @@ describe("shoppingList", () => {
 			false,
 		);
 		expect(storeItem(bought, item.id, "shopping")[0].location).toBe("shopping");
+	});
+
+	it("restocks a pantry item once, keeping it in the pantry", () => {
+		const pantry = addItem([], "Leite", 3, "fridge");
+		const restocked = restockItem(pantry, pantry[0].id);
+		expect(restocked).toMatchObject([
+			{ name: "Leite", quantity: 1, location: "shopping" },
+			{ name: "Leite", quantity: 3, location: "fridge" },
+		]);
+		expect(restockItem(restocked, pantry[0].id)).toBe(restocked);
+		expect(restockItem(restocked, "missing")).toBe(restocked);
+	});
+
+	it("updates an item and rejects invalid changes", () => {
+		const [item] = addItem([], "Leite", 1, "fridge", "2026-12-20");
+		const changes = {
+			name: " Arroz ",
+			quantity: 4,
+			location: "pantry" as const,
+		};
+		expect(updateItem([item], item.id, changes)).toMatchObject([
+			{ name: "Arroz", quantity: 4, location: "pantry", expiresAt: undefined },
+		]);
+		const items = [item];
+		expect(updateItem(items, item.id, { ...changes, name: " " })).toBe(items);
+		expect(updateItem(items, item.id, { ...changes, quantity: 0 })).toBe(items);
 	});
 });

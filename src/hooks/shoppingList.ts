@@ -58,6 +58,37 @@ export function storeItem(
 	);
 }
 
+export type ItemChanges = Pick<
+	Item,
+	"name" | "quantity" | "location" | "expiresAt"
+>;
+
+export function updateItem(
+	items: Item[],
+	id: string,
+	changes: ItemChanges,
+): Item[] {
+	const name = changes.name.trim();
+	if (!name || changes.quantity < 1) return items;
+	return items.map((item) =>
+		item.id === id
+			? { ...item, ...changes, name, expiresAt: changes.expiresAt || undefined }
+			: item,
+	);
+}
+
+export function restockItem(items: Item[], id: string): Item[] {
+	const source = items.find((item) => item.id === id);
+	if (!source) return items;
+	const name = source.name.toLowerCase();
+	const alreadyListed = items.some(
+		(item) =>
+			(item.location === "shopping" || item.location === "bought") &&
+			item.name.toLowerCase() === name,
+	);
+	return alreadyListed ? items : addItem(items, source.name, 1);
+}
+
 export function removeItem(items: Item[], id: string): Item[] {
 	return items.filter((item) => item.id !== id);
 }
