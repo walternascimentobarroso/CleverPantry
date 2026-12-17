@@ -29,8 +29,15 @@ export function useShoppingList() {
 
 	return {
 		items,
-		add: (name: string, quantity: number) =>
-			setItems((current) => addItem(current, name, quantity)),
+		add: (
+			name: string,
+			quantity: number,
+			location?: Location,
+			expiresAt?: string,
+		) =>
+			setItems((current) =>
+				addItem(current, name, quantity, location, expiresAt),
+			),
 		store: (id: string, location: Location, expiresAt?: string) =>
 			setItems((current) => storeItem(current, id, location, expiresAt)),
 		remove: (id: string) => setItems((current) => removeItem(current, id)),

@@ -5,11 +5,16 @@ import {
 	ShoppingCartIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { isUseFirst, LOCATIONS, type Location } from "@/hooks/shoppingList";
+import {
+	isUseFirst,
+	type Location,
+	STORE_LOCATIONS,
+} from "@/hooks/shoppingList";
 import { useShoppingList } from "@/hooks/useShoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { AddItemForm } from "./AddItemForm";
+import { AddPantryItemDialog } from "./AddPantryItemDialog";
 import { ShoppingListItem } from "./ShoppingListItem";
 import { StatCard } from "./StatCard";
 
@@ -19,9 +24,6 @@ export function ShoppingList() {
 	const [activeLocation, setActiveLocation] = useState<Location>("shopping");
 	const visibleItems = items.filter((item) => item.location === activeLocation);
 	const isShopping = activeLocation === "shopping";
-	const pantryLocations = LOCATIONS.filter(
-		(location) => location !== "shopping",
-	);
 	const sections = [
 		{
 			key: "shoppingList",
@@ -60,9 +62,10 @@ export function ShoppingList() {
 					/>
 				</div>
 			)}
+			{isShopping && <AddItemForm onAdd={add} />}
 			{!isShopping && (
 				<div role="tablist" className="grid grid-cols-3 gap-2">
-					{pantryLocations.map((location) => (
+					{STORE_LOCATIONS.map((location) => (
 						<button
 							key={location}
 							type="button"
@@ -81,6 +84,15 @@ export function ShoppingList() {
 					))}
 				</div>
 			)}
+			{!isShopping && (
+				<AddPantryItemDialog
+					defaultLocation={activeLocation}
+					onAdd={(name, quantity, location, expiresAt) => {
+						add(name, quantity, location, expiresAt);
+						setActiveLocation(location);
+					}}
+				/>
+			)}
 			{visibleItems.length === 0 ? (
 				<p className="text-muted-foreground py-6 text-center text-sm">
 					{t("emptyList")}
@@ -97,7 +109,6 @@ export function ShoppingList() {
 					))}
 				</ul>
 			)}
-			{isShopping && <AddItemForm onAdd={add} />}
 			<nav className="fixed inset-x-0 bottom-0 border-t bg-card">
 				<div className="mx-auto grid max-w-xl grid-cols-2">
 					{sections.map(({ key, icon: Icon, active, open }) => (

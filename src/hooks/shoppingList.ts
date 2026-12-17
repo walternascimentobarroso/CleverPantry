@@ -1,5 +1,9 @@
 export const LOCATIONS = ["shopping", "fridge", "pantry", "freezer"] as const;
 export type Location = (typeof LOCATIONS)[number];
+export const STORE_LOCATIONS = LOCATIONS.filter(
+	(location): location is Exclude<Location, "shopping"> =>
+		location !== "shopping",
+);
 
 export type Item = {
 	id: string;
@@ -14,12 +18,24 @@ export type ExpiryStatus = "expired" | "today" | "soon" | "ok";
 const SOON_DAYS = 3;
 const DAY_MS = 86_400_000;
 
-export function addItem(items: Item[], name: string, quantity: number): Item[] {
+export function addItem(
+	items: Item[],
+	name: string,
+	quantity: number,
+	location: Location = "shopping",
+	expiresAt?: string,
+): Item[] {
 	const trimmed = name.trim();
 	if (!trimmed || quantity < 1) return items;
 	return [
+		{
+			id: crypto.randomUUID(),
+			name: trimmed,
+			quantity,
+			location,
+			expiresAt: expiresAt || undefined,
+		},
 		...items,
-		{ id: crypto.randomUUID(), name: trimmed, quantity, location: "shopping" },
 	];
 }
 

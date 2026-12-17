@@ -9,15 +9,10 @@ import {
 	type ExpiryStatus,
 	expiryStatus,
 	type Item,
-	LOCATIONS,
 	type Location,
+	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
-
-const STORE_LOCATIONS = LOCATIONS.filter(
-	(location): location is Exclude<Location, "shopping"> =>
-		location !== "shopping",
-);
 
 const STATUS_STYLES: Record<ExpiryStatus, { border: string; label: string }> = {
 	today: {

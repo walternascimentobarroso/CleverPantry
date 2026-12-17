@@ -21,8 +21,22 @@ describe("shoppingList", () => {
 		expect(addItem(items, "Pão", 0)).toBe(items);
 	});
 
+	it("adds new items at the top", () => {
+		const items = addItem(addItem([], "Leite", 1), "Pão", 1);
+		expect(items.map((item) => item.name)).toEqual(["Pão", "Leite"]);
+	});
+
+	it("adds an item straight to a pantry location with expiry", () => {
+		const items = addItem([], "Leite", 1, "fridge", "2026-12-20");
+		expect(items[0]).toMatchObject({
+			location: "fridge",
+			expiresAt: "2026-12-20",
+		});
+		expect(addItem(items, " ", 1, "fridge")).toBe(items);
+	});
+
 	it("stores an item with optional expiry and removes items", () => {
-		const [milk, bread] = addItem(addItem([], "Leite", 1), "Pão", 1);
+		const [bread, milk] = addItem(addItem([], "Leite", 1), "Pão", 1);
 		const stored = storeItem([milk, bread], milk.id, "fridge", "2026-12-20");
 		expect(stored[0]).toMatchObject({
 			location: "fridge",

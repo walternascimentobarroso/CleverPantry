@@ -5,6 +5,7 @@
 	"newItem": "New item",
 	"itemName": "Item name",
 	"quantity": "Quantity",
+	"addToPantry": "Add to pantry",
 	"add": "Add",
 	"remove": "Remove {name}",
 	"removeTitle": "Remove item?",
