@@ -1,4 +1,5 @@
 import {
+	CircleCheckIcon,
 	ClockIcon,
 	RefrigeratorIcon,
 	ShoppingBasketIcon,
@@ -6,6 +7,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import {
+	isOnHand,
 	isUseFirst,
 	type Location,
 	STORE_LOCATIONS,
@@ -18,36 +20,52 @@ import { AddPantryItemDialog } from "./AddPantryItemDialog";
 import { ShoppingListItem } from "./ShoppingListItem";
 import { StatCard } from "./StatCard";
 
+const SHOPPING_TABS = ["shopping", "bought"] as const;
+
 export function ShoppingList() {
 	const { t } = useI18n();
-	const { items, add, store, remove } = useShoppingList();
+	const { items, add, store, markBought, unmarkBought, remove } =
+		useShoppingList();
 	const [activeLocation, setActiveLocation] = useState<Location>("shopping");
-	const visibleItems = items.filter((item) => item.location === activeLocation);
 	const isShopping = activeLocation === "shopping";
+	const isShoppingSection = isShopping || activeLocation === "bought";
+	const tabs: readonly Location[] = isShoppingSection
+		? SHOPPING_TABS
+		: STORE_LOCATIONS;
+	const visibleItems = items.filter((item) => item.location === activeLocation);
 	const sections = [
 		{
 			key: "shoppingList",
 			icon: ShoppingCartIcon,
-			active: isShopping,
+			active: isShoppingSection,
 			open: "shopping",
 		},
 		{
 			key: "pantries",
 			icon: RefrigeratorIcon,
-			active: !isShopping,
+			active: !isShoppingSection,
 			open: "fridge",
 		},
 	] as const;
-	const itemsOnHand = items.filter((item) => item.location !== "shopping");
+	const countAt = (location: Location) =>
+		items.filter((item) => item.location === location).length;
+	const itemsOnHand = items.filter(isOnHand);
 
 	return (
 		<div className="space-y-4 pb-20">
-			{isShopping ? (
-				<StatCard
-					icon={ShoppingCartIcon}
-					value={visibleItems.length}
-					label={t("itemsToBuy")}
-				/>
+			{isShoppingSection ? (
+				<div className="grid grid-cols-2 gap-3">
+					<StatCard
+						icon={ShoppingCartIcon}
+						value={countAt("shopping")}
+						label={t("itemsToBuy")}
+					/>
+					<StatCard
+						icon={CircleCheckIcon}
+						value={countAt("bought")}
+						label={t("itemsBought")}
+					/>
+				</div>
 			) : (
 				<div className="grid grid-cols-2 gap-3">
 					<StatCard
@@ -62,29 +80,33 @@ export function ShoppingList() {
 					/>
 				</div>
 			)}
+			<div
+				role="tablist"
+				className={cn(
+					"grid gap-2",
+					isShoppingSection ? "grid-cols-2" : "grid-cols-3",
+				)}
+			>
+				{tabs.map((location) => (
+					<button
+						key={location}
+						type="button"
+						role="tab"
+						aria-selected={location === activeLocation}
+						onClick={() => setActiveLocation(location)}
+						className={cn(
+							"cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-sm font-medium",
+							location === activeLocation
+								? "bg-primary/15 text-primary"
+								: "bg-card",
+						)}
+					>
+						{t(location === "shopping" ? "toBuy" : location)}
+					</button>
+				))}
+			</div>
 			{isShopping && <AddItemForm onAdd={add} />}
-			{!isShopping && (
-				<div role="tablist" className="grid grid-cols-3 gap-2">
-					{STORE_LOCATIONS.map((location) => (
-						<button
-							key={location}
-							type="button"
-							role="tab"
-							aria-selected={location === activeLocation}
-							onClick={() => setActiveLocation(location)}
-							className={cn(
-								"cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-sm font-medium",
-								location === activeLocation
-									? "bg-primary/15 text-primary"
-									: "bg-card",
-							)}
-						>
-							{t(location)}
-						</button>
-					))}
-				</div>
-			)}
-			{!isShopping && (
+			{!isShoppingSection && (
 				<AddPantryItemDialog
 					defaultLocation={activeLocation}
 					onAdd={(name, quantity, location, expiresAt) => {
@@ -103,6 +125,8 @@ export function ShoppingList() {
 						<ShoppingListItem
 							key={item.id}
 							item={item}
+							onBuy={markBought}
+							onUnbuy={unmarkBought}
 							onStore={store}
 							onRemove={remove}
 						/>

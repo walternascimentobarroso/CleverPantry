@@ -31,5 +31,9 @@
 	"storeTitle": "Where did you put {name}?",
 	"expiryDate": "Expiry date (optional)",
 	"confirmStore": "Save",
+	"itemsBought": "items bought",
+	"toBuy": "To buy",
+	"bought": "Bought",
+	"boughtLabel": "Bought: {name}",
 	"consumedLabel": "Consumed: {name}"
 }

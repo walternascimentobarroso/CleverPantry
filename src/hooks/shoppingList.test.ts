@@ -3,6 +3,7 @@ import {
 	addItem,
 	daysLeft,
 	expiryStatus,
+	isOnHand,
 	isUseFirst,
 	migrateItem,
 	removeItem,
@@ -91,5 +92,16 @@ describe("shoppingList", () => {
 			...legacy,
 			location: "shopping",
 		});
+	});
+
+	it("moves an item to bought and back without losing it", () => {
+		const [item] = addItem([], "Leite", 1);
+		const bought = storeItem([item], item.id, "bought");
+		expect(bought[0].location).toBe("bought");
+		expect(isOnHand(bought[0])).toBe(false);
+		expect(isUseFirst({ ...bought[0], expiresAt: "2026-12-16" }, today)).toBe(
+			false,
+		);
+		expect(storeItem(bought, item.id, "shopping")[0].location).toBe("shopping");
 	});
 });

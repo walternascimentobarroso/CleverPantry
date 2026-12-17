@@ -40,6 +40,10 @@ export function useShoppingList() {
 			),
 		store: (id: string, location: Location, expiresAt?: string) =>
 			setItems((current) => storeItem(current, id, location, expiresAt)),
+		markBought: (id: string) =>
+			setItems((current) => storeItem(current, id, "bought")),
+		unmarkBought: (id: string) =>
+			setItems((current) => storeItem(current, id, "shopping")),
 		remove: (id: string) => setItems((current) => removeItem(current, id)),
 	};
 }

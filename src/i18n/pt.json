@@ -31,5 +31,9 @@
 	"storeTitle": "Onde guardaste {name}?",
 	"expiryDate": "Data de validade (opcional)",
 	"confirmStore": "Guardar",
+	"itemsBought": "itens comprados",
+	"toBuy": "Comprar",
+	"bought": "Comprados",
+	"boughtLabel": "Comprado: {name}",
 	"consumedLabel": "Consumido: {name}"
 }

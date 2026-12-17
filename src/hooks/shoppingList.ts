@@ -1,8 +1,14 @@
-export const LOCATIONS = ["shopping", "fridge", "pantry", "freezer"] as const;
+export const LOCATIONS = [
+	"shopping",
+	"bought",
+	"fridge",
+	"pantry",
+	"freezer",
+] as const;
 export type Location = (typeof LOCATIONS)[number];
 export const STORE_LOCATIONS = LOCATIONS.filter(
-	(location): location is Exclude<Location, "shopping"> =>
-		location !== "shopping",
+	(location): location is Exclude<Location, "shopping" | "bought"> =>
+		location !== "shopping" && location !== "bought",
 );
 
 export type Item = {
@@ -71,8 +77,12 @@ export function expiryStatus(days: number): ExpiryStatus {
 	return days <= SOON_DAYS ? "soon" : "ok";
 }
 
+export function isOnHand(item: Item): boolean {
+	return item.location !== "shopping" && item.location !== "bought";
+}
+
 export function isUseFirst(item: Item, today: Date = new Date()): boolean {
-	if (item.location === "shopping" || !item.expiresAt) return false;
+	if (!isOnHand(item) || !item.expiresAt) return false;
 	return expiryStatus(daysLeft(item.expiresAt, today)) !== "ok";
 }
 

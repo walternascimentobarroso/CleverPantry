@@ -35,22 +35,34 @@ const STATUS_STYLES: Record<ExpiryStatus, { border: string; label: string }> = {
 
 type Props = {
 	item: Item;
+	onBuy: (id: string) => void;
+	onUnbuy: (id: string) => void;
 	onStore: (id: string, location: Location, expiresAt?: string) => void;
 	onRemove: (id: string) => void;
 };
 
-export function ShoppingListItem({ item, onStore, onRemove }: Props) {
+export function ShoppingListItem({
+	item,
+	onBuy,
+	onUnbuy,
+	onStore,
+	onRemove,
+}: Props) {
 	const { t } = useI18n();
 	const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 	const [storing, setStoring] = useState(false);
 	const [location, setLocation] = useState<Location>("fridge");
 	const [expiresAt, setExpiresAt] = useState("");
 	const isShopping = item.location === "shopping";
+	const isBought = item.location === "bought";
+	const isPending = isShopping || isBought;
 	const days = item.expiresAt ? daysLeft(item.expiresAt) : undefined;
 	const status = days === undefined ? undefined : expiryStatus(days);
 	const styles = STATUS_STYLES[status ?? "ok"];
-	const openDialog = () =>
-		isShopping ? setStoring(true) : setConfirmingRemoval(true);
+	const openDialog = () => {
+		if (isShopping) return onBuy(item.id);
+		return isBought ? setStoring(true) : setConfirmingRemoval(true);
+	};
 	const expiryText =
 		status === "today"
 			? t("useToday")
@@ -63,11 +75,15 @@ export function ShoppingListItem({ item, onStore, onRemove }: Props) {
 			{/* biome-ignore lint/a11y/useKeyWithClickEvents: o teclado usa o Checkbox; o clique na linha é só conveniência para o rato */}
 			<li
 				onClick={openDialog}
-				className={`flex cursor-pointer items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${isShopping ? "border-l-primary" : styles.border}`}
+				className={`flex cursor-pointer items-center gap-3 rounded-2xl border-l-4 bg-card p-4 ring-1 ring-foreground/10 ${isPending ? "border-l-primary" : styles.border} ${isBought ? "opacity-60" : ""}`}
 			>
 				<div className="min-w-0 flex-1">
-					<p className="truncate font-semibold">{item.name}</p>
-					{isShopping ? (
+					<p
+						className={`truncate font-semibold ${isBought ? "line-through" : ""}`}
+					>
+						{item.name}
+					</p>
+					{isPending ? (
 						<p className="text-muted-foreground text-sm">{item.quantity}×</p>
 					) : (
 						<div className="flex items-center gap-2 text-sm">
@@ -76,7 +92,7 @@ export function ShoppingListItem({ item, onStore, onRemove }: Props) {
 						</div>
 					)}
 				</div>
-				{!isShopping && (
+				{!isPending && (
 					<span className="text-muted-foreground text-sm">
 						{item.quantity}×
 					</span>
@@ -94,17 +110,17 @@ export function ShoppingListItem({ item, onStore, onRemove }: Props) {
 				</Button>
 				<Checkbox
 					className="size-8 rounded-full"
-					checked={false}
+					checked={isBought}
 					onClick={(event) => event.stopPropagation()}
-					onCheckedChange={openDialog}
+					onCheckedChange={isBought ? () => onUnbuy(item.id) : openDialog}
 					aria-label={
-						isShopping
-							? t("storeTitle", { name: item.name })
+						isPending
+							? t("boughtLabel", { name: item.name })
 							: t("consumedLabel", { name: item.name })
 					}
 				/>
 			</li>
-			{isShopping && (
+			{isBought && (
 				<AlertDialog.Root open={storing} onOpenChange={setStoring}>
 					<AlertDialog.Portal>
 						<AlertDialog.Backdrop className="fixed inset-0 bg-black/50" />
