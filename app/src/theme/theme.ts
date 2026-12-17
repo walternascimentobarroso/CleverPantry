@@ -10,7 +10,3 @@ export function detectTheme(stored: string | null): Theme {
 export function isDark(theme: Theme, systemPrefersDark: boolean): boolean {
 	return theme === "dark" || (theme === "system" && systemPrefersDark);
 }
-
-export function nextTheme(theme: Theme): Theme {
-	return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-}

@@ -7,6 +7,13 @@ import "./globals.css";
 export const metadata: Metadata = {
 	title: "CleverPantry",
 	description: "Know what you have, use it in time, shop only what you need.",
+	icons: {
+		icon: [
+			{ url: "/logo.svg", type: "image/svg+xml" },
+			{ url: "/favicon.ico" },
+		],
+		apple: "/apple-touch-icon.png",
+	},
 };
 
 export default function RootLayout({

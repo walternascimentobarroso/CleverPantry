@@ -8,14 +8,13 @@ import {
 import {
 	detectTheme,
 	isDark,
-	nextTheme,
 	THEME_STORAGE_KEY,
 	type Theme,
 } from "./theme";
 
 type ThemeContextValue = {
 	theme: Theme;
-	cycleTheme: () => void;
+	setTheme: (theme: Theme) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -42,7 +41,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 	return (
 		<ThemeContext
-			value={{ theme, cycleTheme: () => setTheme(nextTheme(theme)) }}
+			value={{
+				theme,
+				setTheme,
+			}}
 		>
 			{children}
 		</ThemeContext>

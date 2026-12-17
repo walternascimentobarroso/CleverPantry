@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Leaf } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { ThemeMenu } from "@/components/ThemeMenu";
@@ -66,13 +66,8 @@ export function Header() {
 			)}
 		>
 			<div className="page-container flex h-20 items-center justify-between gap-4">
-				<a
-					href="/"
-					className="flex items-center gap-2 text-lg font-semibold"
-				>
-					<span className="flex size-7 items-center justify-center rounded-full bg-lime text-foreground">
-						<Leaf className="size-4" />
-					</span>
+				<a href="/" className="flex items-center gap-2 text-lg font-semibold">
+					<img src="/logo.svg" alt="" className="size-7" />
 					CleverPantry
 				</a>
 				<nav className="hidden items-center gap-8 text-sm text-foreground md:flex">

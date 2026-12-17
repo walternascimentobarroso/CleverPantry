@@ -7,10 +7,11 @@ import {
 	SunIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { LanguageMenu } from "@/components/LanguageMenu";
+import { ThemeMenu } from "@/components/ThemeMenu";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useI18n } from "@/i18n/I18nProvider";
-import { LOCALES } from "@/i18n/locale";
 import { useTheme } from "@/theme/ThemeProvider";
 import { version } from "../../package.json";
 
@@ -60,8 +61,8 @@ function Row({ icon, label, description, action }: RowProps) {
 }
 
 export function SettingsPage({ onBack }: { onBack: () => void }) {
-	const { t, locale, setLocale } = useI18n();
-	const { theme, cycleTheme } = useTheme();
+	const { t } = useI18n();
+	const { theme } = useTheme();
 	const ThemeIcon = THEME_ICONS[theme];
 
 	return (
@@ -81,30 +82,13 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
 				<Row
 					icon={<GlobeIcon className="size-4" />}
 					label={t("language")}
-					action={
-						<div className="flex gap-1">
-							{LOCALES.map((option) => (
-								<Button
-									key={option}
-									size="sm"
-									variant={option === locale ? "default" : "ghost"}
-									onClick={() => setLocale(option)}
-								>
-									{option.toUpperCase()}
-								</Button>
-							))}
-						</div>
-					}
+					action={<LanguageMenu />}
 				/>
 				<Row
 					icon={<ThemeIcon className="size-4" />}
 					label={t("appearance")}
 					description={t(theme)}
-					action={
-						<Button size="sm" variant="outline" onClick={cycleTheme}>
-							{t("change")}
-						</Button>
-					}
+					action={<ThemeMenu />}
 				/>
 			</Section>
 			<Section title={t("about")}>
