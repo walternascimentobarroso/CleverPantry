@@ -6,11 +6,13 @@ import {
 	expiryStatus,
 	type Item,
 	isConsumed,
+	isInList,
 	isOnHand,
 	isUseFirst,
 	migrateItem,
 	purchaseTotal,
 	removeItem,
+	removeListItems,
 	restockItem,
 	storeItem,
 	unconsumeItem,
@@ -210,5 +212,17 @@ describe("shoppingList", () => {
 			{ id: "3", name: "Leite", quantity: 3, location: "fridge", price: 1 },
 		] as Item[];
 		expect(purchaseTotal(items)).toBe(9);
+	});
+
+	it("scopes shopping items to a list and removes only that list's items", () => {
+		let items = addItem([], "Leite", 1);
+		items = addItem(items, "Pão", 1, "shopping", undefined, "casa");
+		items = addItem(items, "Arroz", 1, "fridge", undefined, "casa");
+		expect(isInList(items[2], "default")).toBe(true);
+		expect(isInList(items[1], "casa")).toBe(true);
+		expect(removeListItems(items, "casa").map((item) => item.name)).toEqual([
+			"Arroz",
+			"Leite",
+		]);
 	});
 });

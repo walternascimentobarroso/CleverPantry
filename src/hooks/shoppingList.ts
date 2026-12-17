@@ -25,7 +25,14 @@ export type Item = {
 	brand?: string;
 	store?: string;
 	price?: number;
+	listId?: string;
 };
+
+export const DEFAULT_LIST_ID = "default";
+
+export function isInList(item: Item, listId: string): boolean {
+	return (item.listId ?? DEFAULT_LIST_ID) === listId;
+}
 
 export type PurchaseDetails = Pick<Item, "brand" | "store" | "price">;
 
@@ -52,6 +59,7 @@ export function addItem(
 	quantity: number,
 	location: Location = "shopping",
 	expiresAt?: string,
+	listId?: string,
 ): Item[] {
 	const trimmed = name.trim();
 	if (!trimmed || quantity < 1) return items;
@@ -62,6 +70,7 @@ export function addItem(
 			quantity,
 			location,
 			expiresAt: expiresAt || undefined,
+			listId,
 		},
 		...items,
 	];
@@ -122,6 +131,16 @@ export function restockItem(items: Item[], id: string): Item[] {
 			item.name.toLowerCase() === name,
 	);
 	return alreadyListed ? items : addItem(items, source.name, 1);
+}
+
+export function removeListItems(items: Item[], listId: string): Item[] {
+	return items.filter(
+		(item) =>
+			!(
+				(item.location === "shopping" || item.location === "bought") &&
+				isInList(item, listId)
+			),
+	);
 }
 
 export function removeItem(items: Item[], id: string): Item[] {

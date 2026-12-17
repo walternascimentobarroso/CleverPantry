@@ -1,4 +1,5 @@
 import {
+	ArrowLeftIcon,
 	ChefHatIcon,
 	CircleCheckIcon,
 	ClockIcon,
@@ -9,20 +10,27 @@ import {
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
+	DEFAULT_LIST_ID,
 	formatPrice,
+	type Item,
 	isConsumed,
+	isInList,
 	isOnHand,
 	isUseFirst,
 	type Location,
 	purchaseTotal,
 	STORE_LOCATIONS,
 } from "@/hooks/shoppingList";
+import { useLists } from "@/hooks/useLists";
 import { useShoppingList } from "@/hooks/useShoppingList";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { AddItemForm } from "./AddItemForm";
 import { AddPantryItemDialog } from "./AddPantryItemDialog";
+import { ListsPage } from "./ListsPage";
+import { ProgressBar } from "./ProgressBar";
 import { Recipes } from "./Recipes";
 import { ShoppingListItem } from "./ShoppingListItem";
 import { StatCard } from "./StatCard";
@@ -42,7 +50,14 @@ export function ShoppingList() {
 		remove,
 		consume,
 		unconsume,
+		removeList,
 	} = useShoppingList();
+	const {
+		lists: customLists,
+		create: createList,
+		remove: forgetList,
+	} = useLists();
+	const [openListId, setOpenListId] = useState<string | null>(null);
 	const [activeLocation, setActiveLocation] = useState<
 		Location | "consumed" | "recipes"
 	>("shopping");
@@ -53,11 +68,29 @@ export function ShoppingList() {
 	const tabs: readonly Location[] = isShoppingSection
 		? SHOPPING_TABS
 		: STORE_LOCATIONS;
+	const inOpenList = (item: Item) =>
+		(item.location !== "shopping" && item.location !== "bought") ||
+		openListId === null ||
+		isInList(item, openListId);
 	const visibleItems = items.filter((item) =>
 		isConsumedSection
 			? isConsumed(item)
-			: !isConsumed(item) && item.location === activeLocation,
+			: !isConsumed(item) &&
+				item.location === activeLocation &&
+				inOpenList(item),
 	);
+	const countInList = (location: Location, listId: string) =>
+		items.filter((item) => item.location === location && isInList(item, listId))
+			.length;
+	const listSummaries = [
+		{ id: DEFAULT_LIST_ID, name: t("shoppingList"), deletable: false },
+		...customLists.map((list) => ({ ...list, deletable: true })),
+	].map((list) => ({
+		...list,
+		toBuy: countInList("shopping", list.id),
+		bought: countInList("bought", list.id),
+	}));
+	const showLists = isShoppingSection && openListId === null;
 	const sections = [
 		{
 			key: "shoppingList",
@@ -85,20 +118,46 @@ export function ShoppingList() {
 		},
 	] as const;
 	const countAt = (location: Location) =>
-		items.filter((item) => !isConsumed(item) && item.location === location)
-			.length;
+		items.filter(
+			(item) =>
+				!isConsumed(item) && item.location === location && inOpenList(item),
+		).length;
 	const itemsOnHand = items.filter(isOnHand);
 	const boughtCount = countAt("bought");
 	const totalToShop = boughtCount + countAt("shopping");
 
+	function openSection(
+		key: string,
+		location: Location | "consumed" | "recipes",
+	) {
+		if (key === "shoppingList") setOpenListId(null);
+		setActiveLocation(location);
+	}
+
+	function handleRemoveList(id: string, name: string) {
+		if (!window.confirm(t("confirmDeleteList", { name }))) return;
+		removeList(id);
+		forgetList(id);
+	}
+
 	return (
 		<div className="space-y-4 pb-20">
-			{isRecipesSection ? (
+			{showLists ? (
+				<ListsPage
+					lists={listSummaries}
+					onOpen={setOpenListId}
+					onCreate={createList}
+					onRemove={handleRemoveList}
+				/>
+			) : isRecipesSection ? (
 				<Recipes itemsOnHand={itemsOnHand} />
 			) : (
 				<>
 					{isShoppingSection ? (
 						<>
+							<Button variant="ghost" onClick={() => setOpenListId(null)}>
+								<ArrowLeftIcon /> {t("back")}
+							</Button>
 							<div className="grid grid-cols-2 gap-3">
 								<StatCard
 									icon={ShoppingCartIcon}
@@ -113,25 +172,20 @@ export function ShoppingList() {
 								<div className="col-span-2">
 									<StatCard
 										icon={WalletIcon}
-										value={formatPrice(purchaseTotal(items), locale)}
+										value={formatPrice(
+											purchaseTotal(items.filter(inOpenList)),
+											locale,
+										)}
 										label={t("purchaseTotal")}
 									/>
 								</div>
 							</div>
 							{totalToShop > 0 && (
-								<div
-									role="progressbar"
-									aria-label={t("shoppingProgress")}
-									aria-valuemin={0}
-									aria-valuemax={totalToShop}
-									aria-valuenow={boughtCount}
-									className="h-2 overflow-hidden rounded-full bg-card"
-								>
-									<div
-										className="h-full bg-primary transition-all"
-										style={{ width: `${(boughtCount / totalToShop) * 100}%` }}
-									/>
-								</div>
+								<ProgressBar
+									bought={boughtCount}
+									total={totalToShop}
+									label={t("shoppingProgress")}
+								/>
 							)}
 						</>
 					) : isConsumedSection ? (
@@ -181,7 +235,19 @@ export function ShoppingList() {
 							))}
 						</div>
 					)}
-					{isShopping && <AddItemForm onAdd={add} />}
+					{isShopping && (
+						<AddItemForm
+							onAdd={(name, quantity) =>
+								add(
+									name,
+									quantity,
+									"shopping",
+									undefined,
+									openListId ?? undefined,
+								)
+							}
+						/>
+					)}
 					{!isShoppingSection && !isConsumedSection && (
 						<AddPantryItemDialog
 							defaultLocation={activeLocation}
@@ -222,7 +288,7 @@ export function ShoppingList() {
 							key={key}
 							type="button"
 							aria-current={active ? "page" : undefined}
-							onClick={() => active || setActiveLocation(open)}
+							onClick={() => openSection(key, open)}
 							className={cn(
 								"flex cursor-pointer flex-col items-center gap-1 py-3 text-xs font-medium",
 								active ? "text-primary" : "text-muted-foreground",

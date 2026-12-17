@@ -8,6 +8,7 @@ import {
 	migrateItem,
 	type PurchaseDetails,
 	removeItem,
+	removeListItems,
 	restockItem,
 	storeItem,
 	unconsumeItem,
@@ -40,9 +41,10 @@ export function useShoppingList() {
 			quantity: number,
 			location?: Location,
 			expiresAt?: string,
+			listId?: string,
 		) =>
 			setItems((current) =>
-				addItem(current, name, quantity, location, expiresAt),
+				addItem(current, name, quantity, location, expiresAt, listId),
 			),
 		store: (
 			id: string,
@@ -64,5 +66,7 @@ export function useShoppingList() {
 		update: (id: string, changes: ItemChanges) =>
 			setItems((current) => updateItem(current, id, changes)),
 		remove: (id: string) => setItems((current) => removeItem(current, id)),
+		removeList: (listId: string) =>
+			setItems((current) => removeListItems(current, listId)),
 	};
 }
