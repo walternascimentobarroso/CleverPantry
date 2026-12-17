@@ -1,4 +1,4 @@
-import { Demo } from "@/components/sections/Demo";
+import { Benefits } from "@/components/sections/Benefits";
 import { Faq } from "@/components/sections/Faq";
 import { Features } from "@/components/sections/Features";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -6,6 +6,7 @@ import { Footer } from "@/components/sections/Footer";
 import { Header } from "@/components/sections/Header";
 import { Hero } from "@/components/sections/Hero";
 import { HowItWorks } from "@/components/sections/HowItWorks";
+import { Statement } from "@/components/sections/Statement";
 
 export default function Home() {
 	return (
@@ -13,9 +14,12 @@ export default function Home() {
 			<Header />
 			<main>
 				<Hero />
-				<Demo />
+				<Benefits />
 				<Features />
 				<HowItWorks />
+				<div className="pt-24">
+					<Statement />
+				</div>
 				<Faq />
 				<FinalCta />
 			</main>

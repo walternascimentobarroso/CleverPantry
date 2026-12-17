@@ -2,9 +2,24 @@
 
 import { type Messages, useLocale } from "@/i18n/locale";
 
-const messages: Messages<{ rights: string; contact: string }> = {
-	en: { rights: "All rights reserved.", contact: "Contact" },
-	pt: { rights: "Todos os direitos reservados.", contact: "Contacto" },
+const messages: Messages<{
+	line1: string;
+	line2: string;
+	rights: string;
+	contact: string;
+}> = {
+	en: {
+		line1: "A little less waste.",
+		line2: "A little more possibility.",
+		rights: "All rights reserved.",
+		contact: "Contact",
+	},
+	pt: {
+		line1: "Um pouco menos de desperdício.",
+		line2: "Um pouco mais de possibilidades.",
+		rights: "Todos os direitos reservados.",
+		contact: "Contacto",
+	},
 };
 
 export function Footer() {
@@ -12,17 +27,27 @@ export function Footer() {
 	const t = messages[locale];
 
 	return (
-		<footer className="border-t py-8">
-			<div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-sm text-muted-foreground sm:flex-row">
-				<p>
-					© {new Date().getFullYear()} CleverPantry. {t.rights}
+		<footer className="py-16">
+			<div className="page-container">
+				<div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+					<p className="text-3xl font-semibold tracking-tight sm:text-4xl">
+						{t.line1}
+						<br />
+						<span className="text-muted-foreground">{t.line2}</span>
+					</p>
+					<nav className="flex gap-6 text-sm">
+						<a
+							href="mailto:hello@cleverpantry.app"
+							className="text-muted-foreground hover:text-forest"
+						>
+							{t.contact}
+						</a>
+					</nav>
+				</div>
+				<hr className="my-10 border-border" />
+				<p className="text-sm text-muted-foreground">
+					© 2026 CleverPantry. {t.rights}
 				</p>
-				<a
-					href="mailto:hello@cleverpantry.app"
-					className="hover:text-foreground"
-				>
-					{t.contact}
-				</a>
 			</div>
 		</footer>
 	);

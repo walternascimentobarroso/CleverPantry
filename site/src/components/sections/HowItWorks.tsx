@@ -1,16 +1,29 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowRight, Bell, ChefHat, ScanLine } from "lucide-react";
+import { SectionHeading } from "@/components/sections/SectionHeading";
 import { type Messages, useLocale } from "@/i18n/locale";
+import { APP_URL } from "@/lib/links";
 
 type Copy = {
-	title: string;
+	eyebrow: string;
+	lead: string;
+	accent: string;
+	intro: string;
+	cta: string;
 	steps: { title: string; text: string }[];
 };
 
+const icons = [ScanLine, Bell, ChefHat];
+
 const messages: Messages<Copy> = {
 	en: {
-		title: "How it works",
+		eyebrow: "A small change to your routine",
+		lead: "Add. Track.",
+		accent: "Cook with what you have.",
+		intro:
+			"Three simple steps turn your pantry into a calm, waste-free kitchen.",
+		cta: "Let's get you started",
 		steps: [
 			{
 				title: "Add your items",
@@ -27,7 +40,12 @@ const messages: Messages<Copy> = {
 		],
 	},
 	pt: {
-		title: "Como funciona",
+		eyebrow: "Uma pequena mudança na sua rotina",
+		lead: "Adicione. Acompanhe.",
+		accent: "Cozinhe com o que tem.",
+		intro:
+			"Três passos simples transformam a sua despensa numa cozinha tranquila e sem desperdício.",
+		cta: "Vamos começar",
 		steps: [
 			{
 				title: "Adicione os itens",
@@ -47,25 +65,42 @@ const messages: Messages<Copy> = {
 
 export function HowItWorks() {
 	const { locale } = useLocale();
-	const { title, steps } = messages[locale];
+	const { eyebrow, lead, accent, intro, cta, steps } = messages[locale];
 
 	return (
-		<section id="how-it-works" className="bg-muted/40 px-6 py-20">
-			<div className="mx-auto max-w-5xl">
-				<h2 className="mb-14 text-center text-3xl font-bold">{title}</h2>
-				<div className="grid gap-6 md:grid-cols-3">
-					{steps.map((step, index) => (
-						<Card key={step.title}>
-							<CardContent className="flex flex-col gap-3">
-								<span className="flex size-10 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
-									{index + 1}
-								</span>
-								<h3 className="text-xl font-semibold">{step.title}</h3>
-								<p className="text-muted-foreground">{step.text}</p>
-							</CardContent>
-						</Card>
-					))}
+		<section id="how-it-works" className="bg-mint/40 py-24">
+			<div className="page-container grid gap-16 lg:grid-cols-2">
+				<div className="flex flex-col items-start gap-6">
+					<SectionHeading eyebrow={eyebrow} lead={lead} accent={accent} />
+					<p className="max-w-md text-muted-foreground">{intro}</p>
+					<a
+						href={APP_URL}
+						className="inline-flex items-center gap-2 font-medium text-forest"
+					>
+						{cta}
+						<ArrowRight className="size-4" />
+					</a>
 				</div>
+				<ol>
+					{steps.map((step, index) => {
+						const Icon = icons[index];
+						return (
+							<li
+								key={step.title}
+								className="flex items-center gap-6 border-b py-8 first:pt-0"
+							>
+								<span className="flex size-10 shrink-0 items-center justify-center rounded-full border text-sm font-medium">
+									{String(index + 1).padStart(2, "0")}
+								</span>
+								<div className="flex-1">
+									<h3 className="text-xl font-medium">{step.title}</h3>
+									<p className="mt-1 text-muted-foreground">{step.text}</p>
+								</div>
+								<Icon className="size-6 shrink-0 text-forest" />
+							</li>
+						);
+					})}
+				</ol>
 			</div>
 		</section>
 	);

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Locale, type Messages, useLocale } from "@/i18n/locale";
+import { cn } from "@/lib/utils";
 
 type Place = "fridge" | "pantry" | "freezer";
 type Item = { name: string; quantity: string; daysLeft: number; used: number };
@@ -12,7 +12,8 @@ const places: Place[] = ["fridge", "pantry", "freezer"];
 
 const initialItems: Record<Place, Item[]> = {
 	fridge: [
-		{ name: "Milk", quantity: "1 L", daysLeft: 3, used: 60 },
+		{ name: "Spinach", quantity: "200 g", daysLeft: 0, used: 10 },
+		{ name: "Milk", quantity: "1 L", daysLeft: 2, used: 60 },
 		{ name: "Eggs", quantity: "6 un", daysLeft: 12, used: 25 },
 		{ name: "Yogurt", quantity: "4 un", daysLeft: 6, used: 50 },
 	],
@@ -33,8 +34,30 @@ const sampleNames: Record<Locale, string[]> = {
 	pt: ["Manteiga", "Tomates", "Queijo", "Pão"],
 };
 
+const emojis: Record<string, string> = {
+	Spinach: "🥬",
+	Milk: "🥛",
+	Eggs: "🥚",
+	Yogurt: "🍶",
+	Rice: "🍚",
+	Pasta: "🍝",
+	"Olive oil": "🫒",
+	Peas: "🫛",
+	Chicken: "🍗",
+	"Ice cream": "🍨",
+	Butter: "🧈",
+	Tomatoes: "🍅",
+	Cheese: "🧀",
+	Bread: "🍞",
+};
+
 type Text = {
 	title: string;
+	live: string;
+	inHome: string;
+	useFirst: string;
+	today: string;
+	nudge: string;
 	disclaimer: string;
 	places: Record<Place, string>;
 	add: string;
@@ -46,7 +69,12 @@ type Text = {
 const messages: Messages<Text> = {
 	en: {
 		title: "My kitchen",
-		disclaimer: "Sample data only. Nothing is saved.",
+		live: "LIVE DEMO",
+		inHome: "In your kitchen",
+		useFirst: "Use first",
+		today: "Use today",
+		nudge: "Your spinach is up next",
+		disclaimer: "Interactive preview · sample groceries. Nothing is saved.",
 		places: { fridge: "Fridge", pantry: "Pantry", freezer: "Freezer" },
 		add: "Add a sample item",
 		days: (n) => `${n} days left`,
@@ -55,7 +83,13 @@ const messages: Messages<Text> = {
 	},
 	pt: {
 		title: "A minha cozinha",
-		disclaimer: "Apenas dados de exemplo. Nada é guardado.",
+		live: "DEMO AO VIVO",
+		inHome: "Em casa",
+		useFirst: "Usar primeiro",
+		today: "Usar hoje",
+		nudge: "Os seus espinafres são os próximos",
+		disclaimer:
+			"Pré-visualização interativa · compras de exemplo. Nada é guardado.",
 		places: {
 			fridge: "Frigorífico",
 			pantry: "Despensa",
@@ -87,6 +121,12 @@ export function nextSampleItem(count: number): Item {
 	};
 }
 
+const badgeTone = (daysLeft: number) => {
+	if (daysLeft <= 0) return "bg-red-400/20 text-red-200";
+	if (daysLeft <= 2) return "bg-amber-400/20 text-amber-200";
+	return "bg-white/10 text-primary-foreground/70";
+};
+
 export function Demo() {
 	const { locale } = useLocale();
 	const text = messages[locale];
@@ -106,64 +146,107 @@ export function Demo() {
 			: (text.itemNames[name] ?? name);
 	};
 
+	const allItems = places.flatMap((key) => items[key]);
+	const useFirstCount = allItems.filter((item) => item.daysLeft <= 2).length;
+	const expiryLabel = (daysLeft: number) =>
+		daysLeft <= 0 ? text.today : text.days(daysLeft);
+
 	return (
-		<section id="demo" className="mx-auto max-w-2xl px-4 py-16">
-			<Card>
-				<CardHeader>
-					<CardTitle>{text.title}</CardTitle>
-					<p className="text-sm text-muted-foreground">{text.disclaimer}</p>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					<div className="flex gap-2">
-						{places.map((key) => (
-							<Button
-								key={key}
-								size="sm"
-								variant={key === place ? "default" : "outline"}
-								aria-pressed={key === place}
-								onClick={() => setPlace(key)}
-							>
-								{text.places[key]}
-							</Button>
-						))}
+		<div className="relative mx-auto w-full max-w-md lg:-rotate-2">
+			<div className="space-y-4 rounded-3xl bg-primary p-5 text-primary-foreground shadow-2xl">
+				<div className="flex items-center justify-between">
+					<h3 className="text-lg font-semibold">{text.title}</h3>
+					<span className="rounded-full bg-lime px-2.5 py-1 text-[10px] font-bold tracking-wider text-primary">
+						{text.live}
+					</span>
+				</div>
+				<div className="grid grid-cols-2 gap-3">
+					<div className="rounded-2xl bg-white/10 p-3">
+						<p className="text-2xl font-bold">{allItems.length}</p>
+						<p className="text-xs text-primary-foreground/70">{text.inHome}</p>
 					</div>
-					<ul className="space-y-3">
-						{items[place].map((item, index) => (
-							<li
-								// biome-ignore lint/suspicious/noArrayIndexKey: sample items may repeat names
-								key={`${item.name}-${index}`}
-								className="space-y-2 rounded-2xl bg-muted/50 p-3"
-							>
-								<div className="flex justify-between gap-2">
-									<span className="font-medium">
-										{displayName(item.name)}{" "}
-										<span className="font-normal text-muted-foreground">
-											{item.quantity}
-										</span>
-									</span>
-									<span className="text-sm text-muted-foreground">
-										{text.days(item.daysLeft)}
-									</span>
+					<div className="rounded-2xl bg-white/10 p-3">
+						<p className="text-2xl font-bold text-lime">{useFirstCount}</p>
+						<p className="text-xs text-primary-foreground/70">
+							{text.useFirst}
+						</p>
+					</div>
+				</div>
+				<div className="flex gap-2">
+					{places.map((key) => (
+						<button
+							key={key}
+							type="button"
+							aria-pressed={key === place}
+							onClick={() => setPlace(key)}
+							className={cn(
+								"rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+								key === place
+									? "bg-lime text-primary"
+									: "bg-white/10 text-primary-foreground/80 hover:bg-white/20",
+							)}
+						>
+							{text.places[key]}
+						</button>
+					))}
+				</div>
+				<ul className="space-y-2">
+					{items[place].map((item, index) => (
+						<li
+							// biome-ignore lint/suspicious/noArrayIndexKey: sample items may repeat names
+							key={`${item.name}-${index}`}
+							className="space-y-2 rounded-2xl bg-white/10 p-3"
+						>
+							<div className="flex items-center gap-3">
+								<span className="text-2xl" aria-hidden="true">
+									{emojis[item.name] ?? "🛒"}
+								</span>
+								<div className="min-w-0 flex-1">
+									<p className="truncate font-medium">
+										{displayName(item.name)}
+									</p>
+									<p className="text-xs text-primary-foreground/70">
+										{item.quantity}
+									</p>
 								</div>
-								<div
-									role="progressbar"
-									aria-label={`${item.used}% ${text.used}`}
-									aria-valuemin={0}
-									aria-valuemax={100}
-									aria-valuenow={item.used}
-									className="h-2 overflow-hidden rounded-full bg-card"
+								<span
+									className={cn(
+										"rounded-full px-2.5 py-1 text-xs font-medium",
+										badgeTone(item.daysLeft),
+									)}
 								>
-									<div
-										className="h-full bg-primary transition-all"
-										style={{ width: `${item.used}%` }}
-									/>
-								</div>
-							</li>
-						))}
-					</ul>
-					<Button onClick={addItem}>{text.add}</Button>
-				</CardContent>
-			</Card>
-		</section>
+									{expiryLabel(item.daysLeft)}
+								</span>
+							</div>
+							<div
+								role="progressbar"
+								aria-label={`${item.used}% ${text.used}`}
+								aria-valuemin={0}
+								aria-valuemax={100}
+								aria-valuenow={item.used}
+								className="h-1.5 overflow-hidden rounded-full bg-white/10"
+							>
+								<div
+									className="h-full bg-lime transition-all"
+									style={{ width: `${item.used}%` }}
+								/>
+							</div>
+						</li>
+					))}
+				</ul>
+				<Button
+					onClick={addItem}
+					className="w-full bg-lime text-primary hover:bg-lime/90"
+				>
+					{text.add}
+				</Button>
+				<p className="text-center text-xs text-primary-foreground/60">
+					{text.disclaimer}
+				</p>
+			</div>
+			<div className="absolute -left-4 -top-4 hidden rounded-2xl bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg sm:block lg:-left-10">
+				🥬 {text.nudge}
+			</div>
+		</div>
 	);
 }

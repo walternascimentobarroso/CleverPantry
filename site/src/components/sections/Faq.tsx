@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/sections/SectionHeading";
 import {
 	Accordion,
 	AccordionContent,
@@ -10,9 +11,20 @@ import { type Messages, useLocale } from "@/i18n/locale";
 
 type Entry = { question: string; answer: string };
 
-const messages: Messages<{ title: string; entries: Entry[] }> = {
+const messages: Messages<{
+	eyebrow: string;
+	lead: string;
+	accent: string;
+	help: string;
+	hello: string;
+	entries: Entry[];
+}> = {
 	en: {
-		title: "Frequently asked questions",
+		eyebrow: "A few things you might be wondering",
+		lead: "Fresh questions.",
+		accent: "Simple answers.",
+		help: "Need a hand?",
+		hello: "Say hello",
 		entries: [
 			{
 				question: "What is CleverPantry?",
@@ -46,7 +58,11 @@ const messages: Messages<{ title: string; entries: Entry[] }> = {
 		],
 	},
 	pt: {
-		title: "Perguntas frequentes",
+		eyebrow: "Algumas coisas que pode estar a pensar",
+		lead: "Perguntas frescas.",
+		accent: "Respostas simples.",
+		help: "Precisa de ajuda?",
+		hello: "Diga olá",
 		entries: [
 			{
 				question: "O que é o CleverPantry?",
@@ -83,19 +99,40 @@ const messages: Messages<{ title: string; entries: Entry[] }> = {
 
 export function Faq() {
 	const { locale } = useLocale();
-	const { title, entries } = messages[locale];
+	const { eyebrow, lead, accent, help, hello, entries } = messages[locale];
 
 	return (
-		<section id="faq" className="mx-auto w-full max-w-3xl px-6 py-20">
-			<h2 className="mb-8 text-center text-3xl font-semibold">{title}</h2>
-			<Accordion>
-				{entries.map(({ question, answer }) => (
-					<AccordionItem key={question} value={question}>
-						<AccordionTrigger>{question}</AccordionTrigger>
-						<AccordionContent>{answer}</AccordionContent>
-					</AccordionItem>
-				))}
-			</Accordion>
+		<section id="faq" className="py-24">
+			<div className="page-container grid gap-16 lg:grid-cols-[1fr_1.4fr]">
+				<div>
+					<SectionHeading eyebrow={eyebrow} lead={lead} accent={accent} />
+					<p className="mt-8 text-muted-foreground">
+						{help}{" "}
+						<a
+							href="mailto:hello@cleverpantry.app"
+							className="font-medium text-forest underline underline-offset-4"
+						>
+							{hello}
+						</a>
+					</p>
+				</div>
+				<Accordion className="gap-3">
+					{entries.map(({ question, answer }) => (
+						<AccordionItem
+							key={question}
+							value={question}
+							className="rounded-2xl border bg-card px-6 shadow-sm"
+						>
+							<AccordionTrigger className="py-5 text-base hover:no-underline">
+								{question}
+							</AccordionTrigger>
+							<AccordionContent className="pb-5 text-muted-foreground">
+								{answer}
+							</AccordionContent>
+						</AccordionItem>
+					))}
+				</Accordion>
+			</div>
 		</section>
 	);
 }
