@@ -1,5 +1,6 @@
 "use client";
 
+import { useOpenContact } from "@/components/contact/ContactProvider";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import {
@@ -100,6 +101,7 @@ const messages: Messages<{
 
 export function Faq() {
 	const { locale } = useLocale();
+	const openContact = useOpenContact();
 	const { eyebrow, lead, accent, help, hello, entries } = messages[locale];
 
 	return (
@@ -109,12 +111,13 @@ export function Faq() {
 					<SectionHeading eyebrow={eyebrow} lead={lead} accent={accent} />
 					<p className="mt-8 text-muted-foreground">
 						{help}{" "}
-						<a
-							href="mailto:hello@cleverpantry.app"
+						<button
+							type="button"
+							onClick={openContact}
 							className="font-medium text-forest underline underline-offset-4"
 						>
 							{hello}
-						</a>
+						</button>
 					</p>
 				</Reveal>
 				<Accordion className="gap-3">

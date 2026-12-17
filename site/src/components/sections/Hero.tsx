@@ -3,11 +3,9 @@
 import { ArrowRight, Check, Leaf } from "lucide-react";
 import { motion } from "motion/react";
 import { Parallax } from "@/components/motion/Parallax";
-import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { type Messages, useLocale } from "@/i18n/locale";
 import { APP_URL } from "@/lib/links";
-import { Demo } from "./Demo";
 
 const messages: Messages<{
 	eyebrow: string;
@@ -72,8 +70,16 @@ export function Hero() {
 	const text = messages[locale];
 
 	return (
-		<section id="hero" className="py-12 sm:py-20">
-			<div className="page-container grid items-center gap-12 lg:grid-cols-2">
+		<section id="hero" className="relative isolate overflow-hidden py-24 sm:py-32">
+			<Parallax distance={40} className="absolute -inset-y-12 inset-x-0 -z-10">
+				<div
+					aria-hidden="true"
+					className="size-full bg-cover bg-center"
+					style={{ backgroundImage: "url(/hero-pantry.webp)" }}
+				/>
+				<div className="absolute inset-0 bg-gradient-to-b from-background/85 via-background/80 to-background" />
+			</Parallax>
+			<div className="page-container">
 				<div className="space-y-6">
 					<Enter
 						as="p"
@@ -116,7 +122,7 @@ export function Hero() {
 							/>
 						</a>
 						<a
-							href="#demo"
+							href="#how-it-works"
 							className="px-2 font-medium underline-offset-4 hover:underline"
 						>
 							{text.secondary}
@@ -131,16 +137,6 @@ export function Hero() {
 						{text.badges}
 					</Enter>
 				</div>
-				<Reveal x={40} y={0} delay={0.3}>
-					<Parallax distance={30}>
-						<div
-							id="demo"
-							className="rounded-[2.5rem] bg-gradient-to-br from-lime to-mint p-6 sm:p-10"
-						>
-							<Demo />
-						</div>
-					</Parallax>
-				</Reveal>
 			</div>
 		</section>
 	);

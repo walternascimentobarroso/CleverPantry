@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactProvider } from "@/components/contact/ContactProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { LocaleProvider } from "@/i18n/locale";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "@/theme/theme";
@@ -36,7 +37,9 @@ export default function RootLayout({
 				</noscript>
 				<MotionProvider>
 					<ThemeProvider>
-						<LocaleProvider>{children}</LocaleProvider>
+						<LocaleProvider>
+							<ContactProvider>{children}</ContactProvider>
+						</LocaleProvider>
 					</ThemeProvider>
 				</MotionProvider>
 			</body>

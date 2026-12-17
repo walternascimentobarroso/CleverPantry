@@ -1,5 +1,6 @@
 "use client";
 
+import { useOpenContact } from "@/components/contact/ContactProvider";
 import { Reveal } from "@/components/motion/Reveal";
 import { type Messages, useLocale } from "@/i18n/locale";
 
@@ -32,6 +33,7 @@ const messages: Messages<{
 export function Footer() {
 	const { locale } = useLocale();
 	const t = messages[locale];
+	const openContact = useOpenContact();
 
 	return (
 		<footer className="py-16">
@@ -55,12 +57,13 @@ export function Footer() {
 						>
 							{t.terms}
 						</a>
-						<a
-							href="mailto:hello@cleverpantry.app"
+						<button
+							type="button"
+							onClick={openContact}
 							className="text-muted-foreground hover:text-forest"
 						>
 							{t.contact}
-						</a>
+						</button>
 					</nav>
 				</div>
 				<hr className="my-10 border-border" />
